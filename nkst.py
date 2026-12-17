@@ -187,7 +187,7 @@ def topbar(active: str) -> None:
     md(
         '<header class="top"><div class="wrap topbar">'
         '<a class="mark" href="/" target="_self" aria-label="Nyaya Khoj, home">%s'
-        '<span class="wordmark">Nyaya Khoj<span class="wordmark-hi" lang="hi">न्याय खोज</span>'
+        '<span class="wordmark">Nyaya Khoj'
         '</span></a>'
         '<div class="topbar-end"><nav class="nav" aria-label="Main">%s</nav>'
         '<button type="button" class="theme-toggle" data-theme-toggle '

@@ -1,10 +1,19 @@
 [theme]
+# The page paints itself from assets/nyaya.css (light and dark); these only
+# cover the instant before the stylesheet loads.
 base = "light"
 primaryColor = "#FF4500"
 backgroundColor = "#FFFAFA"
-secondaryBackgroundColor = "#FFF3F0"
+secondaryBackgroundColor = "#FBF2F0"
 textColor = "#0D0E12"
-font = "serif"
+font = "sans serif"
 
 [server]
 headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false

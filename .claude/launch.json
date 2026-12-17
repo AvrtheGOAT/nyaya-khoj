@@ -4,8 +4,28 @@
     {
       "name": "nyaya",
       "runtimeExecutable": "reflex",
-      "runtimeArgs": ["run", "--env", "prod", "--single-port", "--frontend-port", "3300"],
+      "runtimeArgs": [
+        "run",
+        "--env",
+        "prod",
+        "--single-port",
+        "--frontend-port",
+        "3300"
+      ],
       "port": 3300
+    },
+    {
+      "name": "nyaya-streamlit",
+      "runtimeExecutable": "streamlit",
+      "runtimeArgs": [
+        "run",
+        "app.py",
+        "--server.port",
+        "8530",
+        "--server.headless",
+        "true"
+      ],
+      "port": 8530
     }
   ]
 }

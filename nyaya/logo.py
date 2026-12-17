@@ -6,7 +6,10 @@ favicons and the Open Graph image (make_brand_assets.py).
 Coordinates are on a 48 x 48 grid.
 """
 
-import reflex as rx
+try:  # the Streamlit build uses svg() and draw() without Reflex
+    import reflex as rx
+except ImportError:  # pragma: no cover
+    rx = None
 
 
 def _quad(p0, p1, p2, n=14):

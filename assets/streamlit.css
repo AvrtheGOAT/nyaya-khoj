@@ -1,0 +1,140 @@
+/* Streamlit host for the Nyaya Khoj design system.
+   assets/nyaya.css holds every token and component; this file only hides
+   Streamlit's own chrome and dresses its two widgets (the text box and the
+   Search button) as the composer. nkst.py scopes both files under .stApp so
+   they outrank Streamlit's generated class rules. Keep commas out of
+   :has()/:is() arguments here: the scoper splits selector lists on commas. */
+
+html, body { background: var(--bg); }
+.stApp { background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 1.125rem; line-height: 1.6; }
+.stApp.theme-fade-host { transition: background-color 400ms var(--ease); }
+
+/* Streamlit chrome */
+header[data-testid="stHeader"] { display: none; }
+[data-testid="stToolbar"] { display: none; }
+[data-testid="stDecoration"] { display: none; }
+[data-testid="stStatusWidget"] { display: none; }
+[data-testid="stSidebar"] { display: none; }
+[data-testid="collapsedControl"] { display: none; }
+[data-testid="stSidebarCollapsedControl"] { display: none; }
+#MainMenu { display: none; }
+footer:not(.foot) { display: none; }
+[data-testid="stHeaderActionElements"] { display: none; }
+.block-container { padding: 0 !important; max-width: none !important; }
+[data-testid="stMainBlockContainer"] { padding: 0 !important; max-width: none !important; }
+[data-testid="stAppViewBlockContainer"] { padding: 0 !important; max-width: none !important; }
+[data-testid="stVerticalBlock"] { gap: 0 !important; }
+.element-container:has(iframe[height="0"]) { display: none; }
+[data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none; }
+
+/* markdown blocks carry our HTML: give them our ink, not Streamlit's */
+.stMarkdown { color: var(--text); font-family: var(--font-ui); font-size: 1.125rem; }
+.stMarkdown p { font-size: inherit; }
+.stMarkdown h1 { padding: 0; scroll-margin-top: 0; }
+.stMarkdown h2 { padding: 0; scroll-margin-top: 0; }
+.stMarkdown h3 { padding: 0; scroll-margin-top: 0; }
+.stMarkdown a { color: var(--accent-text); }
+.stMarkdown .btn-primary { color: var(--on-accent); }
+.stMarkdown .btn-ghost { color: var(--text); }
+.stMarkdown .nav a { color: var(--text-2); }
+.stMarkdown .nav a:hover { color: var(--text); }
+.stMarkdown .nav a[aria-current="page"] { color: var(--text); }
+.stMarkdown .foot .foot-links a { color: var(--text-2); }
+.stMarkdown .mark { color: var(--text); text-decoration: none; }
+.stMarkdown button { font-family: var(--font-ui); }
+
+/* top bar: the mark gets its name beside it */
+.top { position: relative; }
+.mark { gap: 12px; }
+.wordmark { font-family: var(--font-serif); font-weight: 600; font-size: 1.375rem; line-height: 1; letter-spacing: -0.01em; color: var(--text); }
+.wordmark-hi { font-family: var(--font-ui); font-weight: 400; font-size: 0.9375rem; color: var(--text-3); margin-left: 8px; }
+.nav a { white-space: nowrap; }
+@media (max-width: 640px) { .wordmark-hi { display: none; } }
+@media (max-width: 520px) { .wordmark { display: none; } }
+
+/* hero: Streamlit cannot wrap the form in our div, so the pieces centre themselves */
+.hero { min-height: 0; padding: 14vh 0 0; justify-content: flex-start; }
+.hero.compact { padding: 32px 0 0; }
+@media (max-width: 640px) { .hero { padding: 40px 0 0; } }
+.promise-wrap { max-width: 48rem; margin: 0 auto; padding: 0 16px; text-align: center; }
+.promise { margin-top: 20px; }
+.hero-end { height: 12vh; }
+.hero-end.compact { height: 8px; }
+
+/* the composer: Streamlit's form is the box */
+[data-testid="stForm"] { width: calc(100% - 32px); max-width: 48rem; box-sizing: border-box; margin: 40px auto 0; padding: 0;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-ask), var(--edge); transition: border-color 150ms var(--ease), box-shadow 200ms var(--ease); }
+[data-testid="stForm"]:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-wash), var(--shadow-ask); }
+.stApp:has(.nk-invalid) [data-testid="stForm"] { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-bg), var(--shadow-ask); }
+.hero.compact + div [data-testid="stForm"] { margin-top: 24px; }
+
+[data-testid="stForm"] [data-testid="stTextArea"] label { display: none; }
+[data-testid="stForm"] [data-baseweb="textarea"] { border: 0 !important; background: transparent !important; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+[data-testid="stForm"] [data-baseweb="base-input"] { border: 0 !important; background: transparent !important; }
+[data-testid="stForm"] textarea { font-family: var(--font-ui) !important; font-size: 1.3125rem !important; line-height: 1.6 !important;
+  color: var(--text) !important; -webkit-text-fill-color: var(--text); caret-color: var(--accent);
+  background: transparent !important; padding: 20px 24px 8px !important; min-height: 128px; resize: none !important; }
+[data-testid="stForm"] textarea::placeholder { color: var(--placeholder) !important; -webkit-text-fill-color: var(--placeholder); opacity: 1; }
+[data-testid="stForm"] [data-testid="InputInstructions"] { display: none; }
+
+[data-testid="stForm"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; align-items: center; gap: 12px; padding: 8px 12px 12px 16px; }
+[data-testid="stForm"] [data-testid="column"] { min-width: 0 !important; width: auto !important; flex: 1 1 auto !important; }
+[data-testid="stForm"] [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 auto !important; }
+[data-testid="stForm"] [data-testid="column"]:last-child { flex: 0 0 auto !important; }
+[data-testid="stForm"] [data-testid="stColumn"]:last-child { flex: 0 0 auto !important; }
+[data-testid="stForm"] .ask-start { min-height: 48px; }
+.use-ex { font-family: var(--font-ui); }
+@media (max-width: 520px) {
+  .use-ex .use-ex-l { display: none; }
+  .use-ex { padding: 0 8px 0 10px; }
+  [data-testid="stFormSubmitButton"] button { padding: 0 20px 0 16px; }
+}
+
+[data-testid="stFormSubmitButton"] button { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--accent) !important; color: var(--on-accent) !important; border: 0 !important; border-radius: 999px;
+  font-family: var(--font-ui); font-weight: 600; height: 48px; min-height: 48px; padding: 0 24px 0 20px;
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+[data-testid="stFormSubmitButton"] button p { font-size: 1.0625rem; font-weight: 600; color: inherit; }
+[data-testid="stFormSubmitButton"] button::before { content: ""; width: 20px; height: 20px; background: currentColor;
+  -webkit-mask: var(--arrow-up) center / contain no-repeat; mask: var(--arrow-up) center / contain no-repeat; }
+[data-testid="stFormSubmitButton"] button:hover { background: var(--accent-hover) !important; }
+[data-testid="stFormSubmitButton"] button:active { transform: scale(0.97); background: var(--accent-press) !important; }
+[data-testid="stFormSubmitButton"] button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: none; }
+:root { --arrow-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7'/%3E%3Cpath d='M12 19V5'/%3E%3C/svg%3E"); }
+
+.field-error { max-width: 48rem; width: calc(100% - 32px); box-sizing: border-box; margin: 12px auto 0; }
+
+/* results */
+.results { padding: 32px 0 8px; }
+.results-wrap { padding: 0 32px; }
+@media (max-width: 640px) { .results-wrap { padding: 0 16px; } }
+.source { display: flex; gap: 8px; align-items: flex-start; background: var(--punk-wash); color: var(--text);
+  border-radius: var(--radius); padding: 12px 16px; font-size: 1rem; line-height: 1.55; margin: 0; }
+.source svg { flex-shrink: 0; margin-top: 3px; }
+details.more-d { margin-top: 8px; }
+details.more-d summary { list-style: none; display: inline-flex; gap: 8px; align-items: center; cursor: pointer;
+  color: var(--accent-text); font-weight: 500; font-size: 1rem; padding: 4px 8px; margin-left: -8px; border-radius: var(--radius-sm); }
+details.more-d summary::-webkit-details-marker { display: none; }
+details.more-d summary:hover { background: var(--accent-wash); }
+details.more-d summary svg { transition: transform 200ms var(--ease); }
+details.more-d[open] summary svg { transform: rotate(180deg); }
+details.more-d .when-open { display: none; }
+details.more-d[open] .when-open { display: inline; }
+details.more-d[open] .when-shut { display: none; }
+.card-main:has(details.more-d[open]) .act.clamp { display: block; -webkit-line-clamp: unset; overflow: visible; }
+
+/* sections and footer sit full-bleed; .wrap keeps the measure */
+.section:first-child { margin-top: 0; }
+.below { margin-top: 64px; }
+.foot { margin-top: 0; }
+
+/* sticky action on phones: fixed, shown by streamlit.js once the box scrolls away */
+.mobile-cta { display: none; }
+@media (max-width: 760px) {
+  .mobile-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 12px 16px;
+    background: var(--bg); border-top: 1px solid var(--line); transform: translateY(110%);
+    transition: transform 250ms var(--ease); }
+  .mobile-cta.show { transform: none; }
+  .mobile-cta .btn-primary { width: 100%; }
+}

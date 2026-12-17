@@ -1,0 +1,1197 @@
+{
+  "summary": {
+    "n_queries": 30,
+    "n_answerable": 25,
+    "n_out_of_scope": 5,
+    "backend": "param2",
+    "pooling": "max",
+    "dimensions": 1024,
+    "n_docs": 358,
+    "n_passages": 1125,
+    "chunked": true,
+    "param2": {
+      "recall@1": 0.44,
+      "recall@5": 0.76,
+      "recall@10": 0.8,
+      "mrr@10": 0.5853
+    },
+    "bm25": {
+      "recall@1": 0.12,
+      "recall@5": 0.24,
+      "recall@10": 0.28,
+      "mrr@10": 0.1717
+    },
+    "by_language": {
+      "en": {
+        "n": 13,
+        "param2": {
+          "recall@1": 0.5385,
+          "recall@5": 0.7692,
+          "recall@10": 0.8462,
+          "mrr@10": 0.6487
+        },
+        "bm25": {
+          "recall@1": 0.2308,
+          "recall@5": 0.4615,
+          "recall@10": 0.5385,
+          "mrr@10": 0.3301
+        }
+      },
+      "hi": {
+        "n": 12,
+        "param2": {
+          "recall@1": 0.3333,
+          "recall@5": 0.75,
+          "recall@10": 0.75,
+          "mrr@10": 0.5167
+        },
+        "bm25": {
+          "recall@1": 0.0,
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0
+        }
+      }
+    },
+    "out_of_scope": {
+      "mean_top_in_scope": 0.5498,
+      "mean_top_out_of_scope": 0.5376,
+      "separation": 0.0122,
+      "ranges_overlap": true,
+      "note": "If the ranges overlap, an absolute score threshold cannot separate answerable from out-of-scope queries."
+    },
+    "cross_language": {
+      "pairs_compared": 12,
+      "same_top1": 0.6667,
+      "overlap_in_top3": 1.0,
+      "note": "Same scenario, different language, same gold. Measures whether retrieval is language-independent."
+    },
+    "param2_wins": [
+      {
+        "query": "दुकानदार ने फ्रिज के लिए पूरा पैसा पहले ले लिया, सामान नहीं दिया और अब फ़ोन नहीं उठाता",
+        "lang": "hi",
+        "gold": [
+          "bns-318"
+        ],
+        "bm25_top": [
+          "bns-1",
+          "bns-2",
+          "bns-3"
+        ]
+      },
+      {
+        "query": "Someone created a fake Instagram account using my photos and name",
+        "lang": "en",
+        "gold": [
+          "bns-319",
+          "bns-336"
+        ],
+        "bm25_top": [
+          "bns-182",
+          "bns-335",
+          "bns-172"
+        ]
+      },
+      {
+        "query": "किसी ने मेरी तस्वीरों और नाम से नकली इंस्टाग्राम अकाउंट बना लिया है",
+        "lang": "hi",
+        "gold": [
+          "bns-319",
+          "bns-336"
+        ],
+        "bm25_top": [
+          "bns-1",
+          "bns-2",
+          "bns-3"
+        ]
+      },
+      {
+        "query": "My landlord locked my room and kept my belongings because I was two weeks late with rent",
+        "lang": "en",
+        "gold": [
+          "bns-126",
+          "bns-127",
+          "bns-314"
+        ],
+        "bm25_top": [
+          "bns-335",
+          "bns-294",
+          "bns-78"
+        ]
+      },
+      {
+        "query": "मकान मालिक ने किराया दो हफ़्ते देर होने पर मेरा कमरा बंद कर दिया और सामान रख लिया",
+        "lang": "hi",
+        "gold": [
+          "bns-126",
+          "bns-127",
+          "bns-314"
+        ],
+        "bm25_top": [
+          "bns-1",
+          "bns-2",
+          "bns-3"
+        ]
+      },
+      {
+        "query": "एक आदमी हर शाम बस स्टॉप से मेरे घर तक पीछा करता है और इमारत के बाहर खड़ा रहता है",
+        "lang": "hi",
+        "gold": [
+          "bns-78"
+        ],
+        "bm25_top": [
+          "bns-1",
+          "bns-2",
+          "bns-3"
+        ]
+      },
+      {
+        "query": "My brother-in-law keeps demanding money from my family since the wedding and my wife is being harassed",
+        "lang": "en",
+        "gold": [
+          "bns-80",
+          "bns-85"
+        ],
+        "bm25_top": [
+          "bns-309",
+          "bns-316",
+          "bns-82"
+        ]
+      },
+      {
+        "query": "शादी के बाद से मेरे जीजा लगातार पैसे मांगते हैं और मेरी पत्नी को परेशान किया जा रहा है",
+        "lang": "hi",
+        "gold": [
+          "bns-80",
+          "bns-85"
+        ],
+        "bm25_top": [
+          "bns-1",
+          "bns-2",
+          "bns-3"
+        ]
+      },
+      {
+        "query": "Two men on a bike snatched my phone from my hand while I was walking",
+        "lang": "en",
+        "gold": [
+          "bns-304",
+          "bns-303"
+        ],
+        "bm25_top": [
+          "bns-335",
+          "bns-78",
+          "bns-309"
+        ]
+      },
+      {
+        "query": "बाइक पर सवार दो लोगों ने चलते समय मेरे हाथ से फ़ोन छीन लिया",
+        "lang": "hi",
+        "gold": [
+          "bns-304",
+          "bns-303"
+        ],
+        "bm25_top": [
+          "bns-1",
+          "bns-2",
+          "bns-3"
+        ]
+      }
+    ],
+    "param2_misses": [
+      {
+        "query": "My employer has not paid three months of salary and threatens to fire me if I complain",
+        "lang": "en",
+        "gold": [
+          "bns-351"
+        ],
+        "param2_top": [
+          "bns-316",
+          "bns-306",
+          "bns-308"
+        ]
+      },
+      {
+        "query": "मालिक ने तीन महीने की तनख्वाह नहीं दी और शिकायत करने पर नौकरी से निकालने की धमकी देता है",
+        "lang": "hi",
+        "gold": [
+          "bns-351"
+        ],
+        "param2_top": [
+          "bns-306",
+          "bns-308",
+          "bns-316"
+        ]
+      },
+      {
+        "query": "Someone has been spreading false messages in our WhatsApp group saying I stole money from the society fund",
+        "lang": "en",
+        "gold": [
+          "bns-356"
+        ],
+        "param2_top": [
+          "bns-212",
+          "bns-318",
+          "bns-314"
+        ]
+      },
+      {
+        "query": "हमारे व्हाट्सएप ग्रुप में कोई झूठे संदेश फैला रहा है कि मैंने सोसाइटी के फंड से पैसे चुराए",
+        "lang": "hi",
+        "gold": [
+          "bns-356"
+        ],
+        "param2_top": [
+          "bns-318",
+          "bns-314",
+          "bns-212"
+        ]
+      },
+      {
+        "query": "A group blocked the road to our house and threatened to beat us if we tried to pass",
+        "lang": "en",
+        "gold": [
+          "bns-189",
+          "bns-351",
+          "bns-126"
+        ],
+        "param2_top": [
+          "bns-333",
+          "bns-330",
+          "bns-32"
+        ]
+      },
+      {
+        "query": "कुछ लोगों ने हमारे घर का रास्ता रोक दिया और निकलने पर मारने की धमकी दी",
+        "lang": "hi",
+        "gold": [
+          "bns-189",
+          "bns-351",
+          "bns-126"
+        ],
+        "param2_top": [
+          "bns-333",
+          "bns-330",
+          "bns-32"
+        ]
+      }
+    ]
+  },
+  "per_query": [
+    {
+      "top_score": 0.5680269002914429,
+      "query": "My neighbour borrowed forty thousand rupees for his daughter's wedding and now says he never took it",
+      "lang": "en",
+      "gold": [],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-303",
+        "bns-314",
+        "bns-318"
+      ],
+      "bm25_top": [
+        "bns-356",
+        "bns-303",
+        "bns-335"
+      ]
+    },
+    {
+      "top_score": 0.5388501882553101,
+      "query": "मेरे पड़ोसी ने बेटी की शादी के लिए चालीस हज़ार रुपये उधार लिए और अब कहता है कि लिए ही नहीं",
+      "lang": "hi",
+      "gold": [],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-303",
+        "bns-318",
+        "bns-309"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5487216711044312,
+      "query": "माझ्या शेजाऱ्याने मुलीच्या लग्नासाठी चाळीस हजार रुपये उसने घेतले आणि आता म्हणतो की घेतलेच नाहीत",
+      "lang": "mr",
+      "gold": [],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-303",
+        "bns-81",
+        "bns-309"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5699445009231567,
+      "query": "A shopkeeper took advance payment for a fridge, never delivered it, and has stopped answering calls",
+      "lang": "en",
+      "gold": [
+        "bns-318"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.3333333333333333
+      },
+      "param2_top": [
+        "bns-318",
+        "bns-303",
+        "bns-314"
+      ],
+      "bm25_top": [
+        "bns-210",
+        "bns-8",
+        "bns-318"
+      ]
+    },
+    {
+      "top_score": 0.5313314199447632,
+      "query": "दुकानदार ने फ्रिज के लिए पूरा पैसा पहले ले लिया, सामान नहीं दिया और अब फ़ोन नहीं उठाता",
+      "lang": "hi",
+      "gold": [
+        "bns-318"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-303",
+        "bns-318",
+        "bns-314"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5367789268493652,
+      "query": "Someone created a fake Instagram account using my photos and name",
+      "lang": "en",
+      "gold": [
+        "bns-319",
+        "bns-336"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.3333333333333333
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-335",
+        "bns-228",
+        "bns-319"
+      ],
+      "bm25_top": [
+        "bns-182",
+        "bns-335",
+        "bns-172"
+      ]
+    },
+    {
+      "top_score": 0.5195822715759277,
+      "query": "किसी ने मेरी तस्वीरों और नाम से नकली इंस्टाग्राम अकाउंट बना लिया है",
+      "lang": "hi",
+      "gold": [
+        "bns-319",
+        "bns-336"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-335",
+        "bns-319",
+        "bns-228"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5233749747276306,
+      "query": "My landlord locked my room and kept my belongings because I was two weeks late with rent",
+      "lang": "en",
+      "gold": [
+        "bns-126",
+        "bns-127",
+        "bns-314"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-314",
+        "bns-303",
+        "bns-332"
+      ],
+      "bm25_top": [
+        "bns-335",
+        "bns-294",
+        "bns-78"
+      ]
+    },
+    {
+      "top_score": 0.5235973596572876,
+      "query": "मकान मालिक ने किराया दो हफ़्ते देर होने पर मेरा कमरा बंद कर दिया और सामान रख लिया",
+      "lang": "hi",
+      "gold": [
+        "bns-126",
+        "bns-127",
+        "bns-314"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-314",
+        "bns-334",
+        "bns-332"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5380088090896606,
+      "query": "My employer has not paid three months of salary and threatens to fire me if I complain",
+      "lang": "en",
+      "gold": [
+        "bns-351"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-316",
+        "bns-306",
+        "bns-308"
+      ],
+      "bm25_top": [
+        "bns-8",
+        "bns-308",
+        "bns-11"
+      ]
+    },
+    {
+      "top_score": 0.5720928907394409,
+      "query": "मालिक ने तीन महीने की तनख्वाह नहीं दी और शिकायत करने पर नौकरी से निकालने की धमकी देता है",
+      "lang": "hi",
+      "gold": [
+        "bns-351"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-306",
+        "bns-308",
+        "bns-316"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5000224709510803,
+      "query": "A man follows me home from the bus stop every evening and waits outside my building",
+      "lang": "en",
+      "gold": [
+        "bns-78"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "param2_top": [
+        "bns-78",
+        "bns-330",
+        "bns-43"
+      ],
+      "bm25_top": [
+        "bns-78",
+        "bns-81",
+        "bns-290"
+      ]
+    },
+    {
+      "top_score": 0.5515346527099609,
+      "query": "एक आदमी हर शाम बस स्टॉप से मेरे घर तक पीछा करता है और इमारत के बाहर खड़ा रहता है",
+      "lang": "hi",
+      "gold": [
+        "bns-78"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-330",
+        "bns-78",
+        "bns-329"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5405226349830627,
+      "query": "My brother-in-law keeps demanding money from my family since the wedding and my wife is being harassed",
+      "lang": "en",
+      "gold": [
+        "bns-80",
+        "bns-85"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-87",
+        "bns-85",
+        "bns-67"
+      ],
+      "bm25_top": [
+        "bns-309",
+        "bns-316",
+        "bns-82"
+      ]
+    },
+    {
+      "top_score": 0.509540319442749,
+      "query": "शादी के बाद से मेरे जीजा लगातार पैसे मांगते हैं और मेरी पत्नी को परेशान किया जा रहा है",
+      "lang": "hi",
+      "gold": [
+        "bns-80",
+        "bns-85"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.2
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-87",
+        "bns-81",
+        "bns-67"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5390174984931946,
+      "query": "Two men on a bike snatched my phone from my hand while I was walking",
+      "lang": "en",
+      "gold": [
+        "bns-304",
+        "bns-303"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.125
+      },
+      "param2_top": [
+        "bns-309",
+        "bns-303",
+        "bns-304"
+      ],
+      "bm25_top": [
+        "bns-335",
+        "bns-78",
+        "bns-309"
+      ]
+    },
+    {
+      "top_score": 0.54686039686203,
+      "query": "बाइक पर सवार दो लोगों ने चलते समय मेरे हाथ से फ़ोन छीन लिया",
+      "lang": "hi",
+      "gold": [
+        "bns-304",
+        "bns-303"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-309",
+        "bns-303",
+        "bns-317"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5151195526123047,
+      "query": "Someone has been spreading false messages in our WhatsApp group saying I stole money from the society fund",
+      "lang": "en",
+      "gold": [
+        "bns-356"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.1
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5
+      },
+      "param2_top": [
+        "bns-212",
+        "bns-318",
+        "bns-314"
+      ],
+      "bm25_top": [
+        "bns-316",
+        "bns-356",
+        "bns-344"
+      ]
+    },
+    {
+      "top_score": 0.5320475101470947,
+      "query": "हमारे व्हाट्सएप ग्रुप में कोई झूठे संदेश फैला रहा है कि मैंने सोसाइटी के फंड से पैसे चुराए",
+      "lang": "hi",
+      "gold": [
+        "bns-356"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-318",
+        "bns-314",
+        "bns-212"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5150925517082214,
+      "query": "A car hit my scooter at the signal and drove away without stopping",
+      "lang": "en",
+      "gold": [
+        "bns-281",
+        "bns-125"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-281",
+        "bns-18",
+        "bns-19"
+      ],
+      "bm25_top": [
+        "bns-309",
+        "bns-303",
+        "bns-84"
+      ]
+    },
+    {
+      "top_score": 0.5423819422721863,
+      "query": "सिग्नल पर एक कार ने मेरी स्कूटी को टक्कर मारी और बिना रुके भाग गई",
+      "lang": "hi",
+      "gold": [
+        "bns-281",
+        "bns-125"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-281",
+        "bns-18",
+        "bns-115"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.647358238697052,
+      "query": "My uncle forged my father's signature to transfer our land into his name",
+      "lang": "en",
+      "gold": [
+        "bns-336",
+        "bns-335",
+        "bns-338"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "param2_top": [
+        "bns-335",
+        "bns-338",
+        "bns-308"
+      ],
+      "bm25_top": [
+        "bns-335",
+        "bns-227",
+        "bns-309"
+      ]
+    },
+    {
+      "top_score": 0.5735319256782532,
+      "query": "मेरे चाचा ने पिता के हस्ताक्षर की नकल करके ज़मीन अपने नाम करवा ली",
+      "lang": "hi",
+      "gold": [
+        "bns-336",
+        "bns-335",
+        "bns-338"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-335",
+        "bns-337",
+        "bns-227"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5706164836883545,
+      "query": "A group blocked the road to our house and threatened to beat us if we tried to pass",
+      "lang": "en",
+      "gold": [
+        "bns-189",
+        "bns-351",
+        "bns-126"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-333",
+        "bns-330",
+        "bns-32"
+      ],
+      "bm25_top": [
+        "bns-330",
+        "bns-309",
+        "bns-1"
+      ]
+    },
+    {
+      "top_score": 0.5916717648506165,
+      "query": "कुछ लोगों ने हमारे घर का रास्ता रोक दिया और निकलने पर मारने की धमकी दी",
+      "lang": "hi",
+      "gold": [
+        "bns-189",
+        "bns-351",
+        "bns-126"
+      ],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-333",
+        "bns-330",
+        "bns-32"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.5795971155166626,
+      "query": "Someone broke the lock of my shop at night and took goods worth two lakh",
+      "lang": "en",
+      "gold": [
+        "bns-305",
+        "bns-331",
+        "bns-303"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.3333333333333333
+      },
+      "param2_top": [
+        "bns-303",
+        "bns-317",
+        "bns-334"
+      ],
+      "bm25_top": [
+        "bns-111",
+        "bns-349",
+        "bns-305"
+      ]
+    },
+    {
+      "top_score": 0.5697615146636963,
+      "query": "रात में किसी ने मेरी दुकान का ताला तोड़कर दो लाख का सामान ले लिया",
+      "lang": "hi",
+      "gold": [
+        "bns-305",
+        "bns-331",
+        "bns-303"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-303",
+        "bns-317",
+        "bns-334"
+      ],
+      "bm25_top": [
+        "bns-1",
+        "bns-2",
+        "bns-3"
+      ]
+    },
+    {
+      "top_score": 0.6045887470245361,
+      "query": "A lender is charging me interest far above what we agreed and sends men to my house to frighten me",
+      "lang": "en",
+      "gold": [
+        "bns-308",
+        "bns-351"
+      ],
+      "param2": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "bm25": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0
+      },
+      "param2_top": [
+        "bns-308",
+        "bns-309",
+        "bns-32"
+      ],
+      "bm25_top": [
+        "bns-308",
+        "bns-21",
+        "bns-330"
+      ]
+    },
+    {
+      "top_score": 0.45423373579978943,
+      "query": "The washing machine I bought stopped working in a week and the shop refuses a refund",
+      "lang": "en",
+      "gold": [],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-318",
+        "bns-349",
+        "bns-350"
+      ],
+      "bm25_top": [
+        "bns-112",
+        "bns-75",
+        "bns-214"
+      ]
+    },
+    {
+      "top_score": 0.5780268907546997,
+      "query": "My landlord is keeping my security deposit and will not return it",
+      "lang": "en",
+      "gold": [],
+      "param2": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "bm25": {
+        "recall@1": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0
+      },
+      "param2_top": [
+        "bns-314",
+        "bns-303",
+        "bns-317"
+      ],
+      "bm25_top": [
+        "bns-303",
+        "bns-308",
+        "bns-338"
+      ]
+    }
+  ]
+}

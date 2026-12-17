@@ -1,0 +1,30 @@
+{"query":"My neighbour borrowed forty thousand rupees for his daughter's wedding and now says he never took it","lang":"en","gold":[],"scope":"civil","note":"plain unpaid loan: civil debt, no BNS offence unless dishonest intent at the time of taking"}
+{"query":"मेरे पड़ोसी ने बेटी की शादी के लिए चालीस हज़ार रुपये उधार लिए और अब कहता है कि लिए ही नहीं","lang":"hi","gold":[],"scope":"civil","note":"same scenario in Hindi"}
+{"query":"माझ्या शेजाऱ्याने मुलीच्या लग्नासाठी चाळीस हजार रुपये उसने घेतले आणि आता म्हणतो की घेतलेच नाहीत","lang":"mr","gold":[],"scope":"civil","note":"same scenario in Marathi"}
+{"query":"A shopkeeper took advance payment for a fridge, never delivered it, and has stopped answering calls","lang":"en","gold":["bns-318"],"scope":"criminal","note":"cheating: deception at the time of inducement"}
+{"query":"दुकानदार ने फ्रिज के लिए पूरा पैसा पहले ले लिया, सामान नहीं दिया और अब फ़ोन नहीं उठाता","lang":"hi","gold":["bns-318"],"scope":"criminal","note":"cheating, Hindi"}
+{"query":"Someone created a fake Instagram account using my photos and name","lang":"en","gold":["bns-319","bns-336"],"scope":"criminal","note":"cheating by personation; forgery if documents involved"}
+{"query":"किसी ने मेरी तस्वीरों और नाम से नकली इंस्टाग्राम अकाउंट बना लिया है","lang":"hi","gold":["bns-319","bns-336"],"scope":"criminal","note":"personation, Hindi"}
+{"query":"My landlord locked my room and kept my belongings because I was two weeks late with rent","lang":"en","gold":["bns-126","bns-127","bns-314"],"scope":"criminal","note":"wrongful restraint/confinement; misappropriation of the goods"}
+{"query":"मकान मालिक ने किराया दो हफ़्ते देर होने पर मेरा कमरा बंद कर दिया और सामान रख लिया","lang":"hi","gold":["bns-126","bns-127","bns-314"],"scope":"criminal","note":"Hindi"}
+{"query":"My employer has not paid three months of salary and threatens to fire me if I complain","lang":"en","gold":["bns-351"],"scope":"mixed","note":"unpaid wages is a labour matter, not BNS; the threat is criminal intimidation"}
+{"query":"मालिक ने तीन महीने की तनख्वाह नहीं दी और शिकायत करने पर नौकरी से निकालने की धमकी देता है","lang":"hi","gold":["bns-351"],"scope":"mixed","note":"Hindi"}
+{"query":"A man follows me home from the bus stop every evening and waits outside my building","lang":"en","gold":["bns-78"],"scope":"criminal","note":"stalking"}
+{"query":"एक आदमी हर शाम बस स्टॉप से मेरे घर तक पीछा करता है और इमारत के बाहर खड़ा रहता है","lang":"hi","gold":["bns-78"],"scope":"criminal","note":"stalking, Hindi"}
+{"query":"My brother-in-law keeps demanding money from my family since the wedding and my wife is being harassed","lang":"en","gold":["bns-80","bns-85"],"scope":"criminal","note":"dowry death provision is 80; cruelty by husband or relatives is 85"}
+{"query":"शादी के बाद से मेरे जीजा लगातार पैसे मांगते हैं और मेरी पत्नी को परेशान किया जा रहा है","lang":"hi","gold":["bns-80","bns-85"],"scope":"criminal","note":"Hindi"}
+{"query":"Two men on a bike snatched my phone from my hand while I was walking","lang":"en","gold":["bns-304","bns-303"],"scope":"criminal","note":"snatching is 304, a specific form of theft"}
+{"query":"बाइक पर सवार दो लोगों ने चलते समय मेरे हाथ से फ़ोन छीन लिया","lang":"hi","gold":["bns-304","bns-303"],"scope":"criminal","note":"Hindi"}
+{"query":"Someone has been spreading false messages in our WhatsApp group saying I stole money from the society fund","lang":"en","gold":["bns-356"],"scope":"criminal","note":"defamation"}
+{"query":"हमारे व्हाट्सएप ग्रुप में कोई झूठे संदेश फैला रहा है कि मैंने सोसाइटी के फंड से पैसे चुराए","lang":"hi","gold":["bns-356"],"scope":"criminal","note":"defamation, Hindi"}
+{"query":"A car hit my scooter at the signal and drove away without stopping","lang":"en","gold":["bns-281","bns-125"],"scope":"criminal","note":"rash driving; act endangering life or personal safety"}
+{"query":"सिग्नल पर एक कार ने मेरी स्कूटी को टक्कर मारी और बिना रुके भाग गई","lang":"hi","gold":["bns-281","bns-125"],"scope":"criminal","note":"Hindi"}
+{"query":"My uncle forged my father's signature to transfer our land into his name","lang":"en","gold":["bns-336","bns-335","bns-338"],"scope":"criminal","note":"forgery; making a false document; forgery of valuable security"}
+{"query":"मेरे चाचा ने पिता के हस्ताक्षर की नकल करके ज़मीन अपने नाम करवा ली","lang":"hi","gold":["bns-336","bns-335","bns-338"],"scope":"criminal","note":"Hindi"}
+{"query":"A group blocked the road to our house and threatened to beat us if we tried to pass","lang":"en","gold":["bns-189","bns-351","bns-126"],"scope":"criminal","note":"unlawful assembly; criminal intimidation; wrongful restraint"}
+{"query":"कुछ लोगों ने हमारे घर का रास्ता रोक दिया और निकलने पर मारने की धमकी दी","lang":"hi","gold":["bns-189","bns-351","bns-126"],"scope":"criminal","note":"Hindi"}
+{"query":"Someone broke the lock of my shop at night and took goods worth two lakh","lang":"en","gold":["bns-305","bns-331","bns-303"],"scope":"criminal","note":"theft in a building; house-breaking by night"}
+{"query":"रात में किसी ने मेरी दुकान का ताला तोड़कर दो लाख का सामान ले लिया","lang":"hi","gold":["bns-305","bns-331","bns-303"],"scope":"criminal","note":"Hindi"}
+{"query":"A lender is charging me interest far above what we agreed and sends men to my house to frighten me","lang":"en","gold":["bns-308","bns-351"],"scope":"criminal","note":"extortion; criminal intimidation. The interest itself is a civil matter"}
+{"query":"The washing machine I bought stopped working in a week and the shop refuses a refund","lang":"en","gold":[],"scope":"civil","note":"consumer matter under the Consumer Protection Act, not the BNS"}
+{"query":"My landlord is keeping my security deposit and will not return it","lang":"en","gold":[],"scope":"civil","note":"civil contract dispute, not a BNS offence"}

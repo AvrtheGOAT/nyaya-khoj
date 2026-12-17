@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nyaya",
+      "runtimeExecutable": "reflex",
+      "runtimeArgs": ["run", "--env", "prod", "--single-port", "--frontend-port", "3300"],
+      "port": 3300
+    }
+  ]
+}

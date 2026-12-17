@@ -1,0 +1,30 @@
+{"query":"My neighbour borrowed forty thousand rupees for his daughter's wedding and now says he never took it","lang":"en","gold":[],"note":"criminal breach of trust / cheating"}
+{"query":"मेरे पड़ोसी ने बेटी की शादी के लिए चालीस हज़ार रुपये उधार लिए और अब कहता है कि लिए ही नहीं","lang":"hi","gold":[],"note":"same scenario in Hindi - should retrieve the same section"}
+{"query":"माझ्या शेजाऱ्याने मुलीच्या लग्नासाठी चाळीस हजार रुपये उसने घेतले आणि आता म्हणतो की घेतलेच नाहीत","lang":"mr","gold":[],"note":"same scenario in Marathi"}
+{"query":"A shopkeeper took advance payment for a fridge, never delivered it, and has stopped answering calls","lang":"en","gold":[],"note":"cheating"}
+{"query":"दुकानदार ने फ्रिज के लिए पूरा पैसा पहले ले लिया, सामान नहीं दिया और अब फ़ोन नहीं उठाता","lang":"hi","gold":[],"note":"cheating, Hindi"}
+{"query":"Someone created a fake Instagram account using my photos and name","lang":"en","gold":[],"note":"impersonation / identity"}
+{"query":"किसी ने मेरी तस्वीरों और नाम से नकली इंस्टाग्राम अकाउंट बना लिया है","lang":"hi","gold":[],"note":"impersonation, Hindi"}
+{"query":"My landlord locked my room and kept my belongings because I was two weeks late with rent","lang":"en","gold":[],"note":"wrongful restraint / trespass"}
+{"query":"मकान मालिक ने किराया दो हफ़्ते देर होने पर मेरा कमरा बंद कर दिया और सामान रख लिया","lang":"hi","gold":[],"note":"Hindi"}
+{"query":"My employer has not paid three months of salary and threatens to fire me if I complain","lang":"en","gold":[],"note":"criminal intimidation / wage"}
+{"query":"मालिक ने तीन महीने की तनख्वाह नहीं दी और शिकायत करने पर नौकरी से निकालने की धमकी देता है","lang":"hi","gold":[],"note":"Hindi"}
+{"query":"A man follows me home from the bus stop every evening and waits outside my building","lang":"en","gold":[],"note":"stalking"}
+{"query":"एक आदमी हर शाम बस स्टॉप से मेरे घर तक पीछा करता है और इमारत के बाहर खड़ा रहता है","lang":"hi","gold":[],"note":"stalking, Hindi"}
+{"query":"My brother-in-law keeps demanding money from my family since the wedding and my wife is being harassed","lang":"en","gold":[],"note":"dowry harassment / cruelty"}
+{"query":"शादी के बाद से मेरे जीजा लगातार पैसे मांगते हैं और मेरी पत्नी को परेशान किया जा रहा है","lang":"hi","gold":[],"note":"Hindi"}
+{"query":"Two men on a bike snatched my phone from my hand while I was walking","lang":"en","gold":[],"note":"snatching / robbery"}
+{"query":"बाइक पर सवार दो लोगों ने चलते समय मेरे हाथ से फ़ोन छीन लिया","lang":"hi","gold":[],"note":"Hindi"}
+{"query":"Someone has been spreading false messages in our WhatsApp group saying I stole money from the society fund","lang":"en","gold":[],"note":"defamation"}
+{"query":"हमारे व्हाट्सएप ग्रुप में कोई झूठे संदेश फैला रहा है कि मैंने सोसाइटी के फंड से पैसे चुराए","lang":"hi","gold":[],"note":"defamation, Hindi"}
+{"query":"A car hit my scooter at the signal and drove away without stopping","lang":"en","gold":[],"note":"rash driving / hit and run"}
+{"query":"सिग्नल पर एक कार ने मेरी स्कूटी को टक्कर मारी और बिना रुके भाग गई","lang":"hi","gold":[],"note":"Hindi"}
+{"query":"My uncle forged my father's signature to transfer our land into his name","lang":"en","gold":[],"note":"forgery"}
+{"query":"मेरे चाचा ने पिता के हस्ताक्षर की नकल करके ज़मीन अपने नाम करवा ली","lang":"hi","gold":[],"note":"forgery, Hindi"}
+{"query":"A group blocked the road to our house and threatened to beat us if we tried to pass","lang":"en","gold":[],"note":"unlawful assembly / intimidation"}
+{"query":"कुछ लोगों ने हमारे घर का रास्ता रोक दिया और निकलने पर मारने की धमकी दी","lang":"hi","gold":[],"note":"Hindi"}
+{"query":"My maid's twelve year old son is being made to work in a tea stall near the station","lang":"en","gold":[],"note":"child labour"}
+{"query":"मेरी कामवाली के बारह साल के बेटे से स्टेशन के पास चाय की दुकान पर काम करवाया जा रहा है","lang":"hi","gold":[],"note":"child labour, Hindi"}
+{"query":"Someone broke the lock of my shop at night and took goods worth two lakh","lang":"en","gold":[],"note":"house-breaking / theft"}
+{"query":"रात में किसी ने मेरी दुकान का ताला तोड़कर दो लाख का सामान ले लिया","lang":"hi","gold":[],"note":"Hindi"}
+{"query":"A lender is charging me interest far above what we agreed and sends men to my house","lang":"en","gold":[],"note":"extortion / intimidation"}

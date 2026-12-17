@@ -1,0 +1,46 @@
+/* Nyaya Khoj — global type and a11y rules. Layout lives in nyaya/nyaya.py.
+   Sans (Mukta) is the interface. Serif (Noto Serif) is reserved for the
+   Act's own words, so a reader can tell at a glance what is the law and
+   what is the tool talking. */
+
+.radix-themes {
+  --default-font-family: "Mukta", "Noto Sans Devanagari", "Noto Sans Tamil",
+    "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Gujarati",
+    "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gurmukhi",
+    "Noto Sans Oriya", system-ui, sans-serif;
+  --heading-font-family: var(--default-font-family);
+  --default-font-size: 1rem;
+  --default-line-height: 1.55;
+  background: #F7F8F6;
+  color: #17233A;
+}
+
+body { background: #F7F8F6; }
+
+.act-text {
+  font-family: "Noto Serif", "Noto Serif Devanagari", Georgia, serif;
+}
+
+/* Clamp long statutory text until the reader asks for more. */
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid #2B4A9E;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.nk-link { color: #2B4A9E; text-decoration: underline; text-underline-offset: 3px; }
+.nk-link:hover { text-decoration-thickness: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

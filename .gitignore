@@ -1,0 +1,21 @@
+# secrets -- never commit
+.env
+
+# reflex build output
+.web/
+.states/
+assets/external/
+reflex.lock/
+
+# python
+__pycache__/
+*.py[cod]
+*.pyc
+.venv/
+
+# local scratch
+data/raw/
+*.db
+
+# NOTE: index/ IS committed on purpose. 5 MB of vectors makes the repo
+# self-contained: search and evaluation reproduce without an API key.

@@ -1,0 +1,11 @@
+{
+  "backend": "param2",
+  "model": "param2-embedding",
+  "dimensions": 1024,
+  "n_docs": 358,
+  "n_passages": 1125,
+  "chunked": true,
+  "chunk_size": 700,
+  "request_shape": "A",
+  "calls": 36
+}

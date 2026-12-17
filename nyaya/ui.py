@@ -1,39 +1,20 @@
-"""Shared tokens and page chrome for Nyaya Khoj.
+"""Shared page chrome for Nyaya Khoj.
 
-Colour roles
-  PAPER   page background — a cool off-white, like government stationery
-  INK     primary text — deep indigo-slate rather than black
-  MUTED   secondary text
-  RULE    borders and dividers
-  ACCENT  links, focus, the Param 2 series in charts
-
-Verdict colours are reserved for the three verdict states and never reused.
+All colour, type and spacing live as tokens in assets/nyaya.css, with a light
+(snow) and a dark (midnight) theme. Components here only attach class names.
+The theme switch and the rotating example are plain JS in assets/nyaya.js.
 """
 
 import reflex as rx
 
-PAPER = "#F7F8F6"
-SURFACE = "#FFFFFF"
-INK = "#17233A"
-MUTED = "#55606F"
-RULE = "#DDE1E4"
-ACCENT = "#2B4A9E"
-ACCENT_SOFT = "#E9EEF9"
-BASELINE = "#A3ADB8"  # keyword-search series in charts (context grey)
-
-VERDICT = {
-    "close": {"fg": "#1E6B47", "bg": "#E8F3EC", "line": "#9CCBB0", "icon": "circle_check"},
-    "possible": {"fg": "#7A4A00", "bg": "#FCF3E1", "line": "#E9C788", "icon": "circle_help"},
-    "none": {"fg": "#3D3A6B", "bg": "#EFEEF7", "line": "#C3C0E0", "icon": "signpost"},
-}
-
-SERIF = "act-text"  # class for the Act's own words
+from nyaya.logo import mark
 
 FONT_SHEET = (
     "https://fonts.googleapis.com/css2?"
-    "family=Mukta:wght@400;500;600"
-    "&family=Noto+Serif:wght@400;500"
-    "&family=Noto+Serif+Devanagari:wght@400;500"
+    "family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400"
+    "&family=Instrument+Sans:wght@400;500;600"
+    "&family=Tiro+Devanagari+Hindi"
+    "&family=Noto+Sans+Devanagari:wght@400;500;600"
     "&family=Noto+Sans+Tamil:wght@400;500"
     "&family=Noto+Sans+Bengali:wght@400;500"
     "&family=Noto+Sans+Telugu:wght@400;500"
@@ -45,123 +26,98 @@ FONT_SHEET = (
     "&display=swap"
 )
 
-PAGE_WIDTH = "62rem"
-READ_WIDTH = "44rem"
+# Chart series colours come from CSS tokens so they follow the theme.
+SERIES_P2 = "var(--series-a)"
+SERIES_KW = "var(--series-b)"
 
 
-def nav_link(label: str, href: str, active: bool) -> rx.Component:
-    return rx.link(
-        label,
-        href=href,
-        size="2",
-        weight="medium",
-        color=INK if active else MUTED,
-        underline="none",
-        padding_y="0.25rem",
-        border_bottom=f"2px solid {ACCENT}" if active else "2px solid transparent",
-        _hover={"color": INK},
+def theme_toggle() -> rx.Component:
+    return rx.el.button(
+        rx.icon("sun", size=20, class_name="tt-sun"),
+        rx.icon("moon", size=20, class_name="tt-moon"),
+        type="button",
+        class_name="theme-toggle",
+        custom_attrs={"data-theme-toggle": "", "aria-label": "Switch colour theme",
+                      "title": "Light or dark"},
     )
 
 
-def header(active: str) -> rx.Component:
-    return rx.box(
-        rx.hstack(
-            rx.link(
-                rx.hstack(
-                    rx.text("Nyaya Khoj", size="4", weight="bold", color=INK),
-                    rx.text("न्याय खोज", size="3", color=MUTED),
-                    spacing="2",
-                    align="baseline",
-                ),
-                href="/",
-                underline="none",
-            ),
-            rx.spacer(),
-            rx.hstack(
-                nav_link("Search", "/", active == "search"),
-                nav_link("How well it works", "/evaluation", active == "evaluation"),
-                spacing="5",
-                align="center",
-            ),
-            max_width=PAGE_WIDTH,
-            margin_x="auto",
-            padding_x=["1.25rem", "1.25rem", "2rem"],
-            padding_y="0.9rem",
-            align="center",
-            wrap="wrap",
-            row_gap="0.5rem",
+def topbar(active: str) -> rx.Component:
+    def link(label, href, key):
+        attrs = {"aria-current": "page"} if key == active else {}
+        return rx.el.a(label, href=href, custom_attrs=attrs)
+
+    return rx.el.div(
+        rx.el.a(
+            mark(34),
+            href="/",
+            class_name="mark",
+            custom_attrs={"aria-label": "Nyaya Khoj, home"},
         ),
-        border_bottom=f"1px solid {RULE}",
-        background=SURFACE,
-        width="100%",
+        rx.el.div(
+            rx.el.nav(
+                link("Search", "/", "search"),
+                link("How well it works", "/evaluation", "evaluation"),
+                class_name="nav",
+                custom_attrs={"aria-label": "Main"},
+            ),
+            theme_toggle(),
+            class_name="topbar-end",
+        ),
+        class_name="topbar",
     )
 
 
 def footer() -> rx.Component:
-    return rx.box(
-        rx.vstack(
-            rx.text(
-                "Nyaya Khoj shows the text of the Bharatiya Nyaya Sanhita, 2023. "
-                "It does not give legal advice. For help with your situation, "
-                "contact your District Legal Services Authority — legal aid is "
-                "free for many people — or call the NALSA helpline, 15100.",
-                size="2",
-                color=MUTED,
-                max_width=READ_WIDTH,
+    return rx.el.footer(
+        rx.el.div(
+            rx.el.div(
+                mark(28, "logo foot-logo"),
+                rx.el.p(
+                    "Nyaya Khoj shows the text of the Bharatiya Nyaya Sanhita, 2023. It "
+                    "does not give legal advice. For help with your situation, contact "
+                    "your District Legal Services Authority, where legal aid is free for "
+                    "many people, or call the NALSA helpline on 15100.",
+                ),
+                class_name="foot-main",
             ),
-            rx.text(
-                "Built for the BharatGen Embeddathon, Techfest IIT Bombay, December 2026.",
-                size="1",
-                color=MUTED,
+            rx.el.p(
+                "Built for the BharatGen Embeddathon at Techfest, IIT Bombay, December "
+                "2026. Search by Param 2 Embedding, the only model used.",
+                class_name="small",
             ),
-            spacing="2",
-            max_width=PAGE_WIDTH,
-            margin_x="auto",
-            padding_x=["1.25rem", "1.25rem", "2rem"],
-            padding_y="2rem",
-            align="start",
+            rx.el.nav(
+                rx.el.a("Search", href="/"),
+                rx.el.a("How well it works", href="/evaluation"),
+                rx.el.a("Privacy", href="/privacy"),
+                rx.el.a("Terms of use", href="/terms"),
+                class_name="foot-links",
+                custom_attrs={"aria-label": "Footer"},
+            ),
+            class_name="wrap",
         ),
-        border_top=f"1px solid {RULE}",
-        background=SURFACE,
-        width="100%",
-        margin_top="4rem",
+        class_name="foot",
     )
 
 
-def shell(active: str, *children: rx.Component) -> rx.Component:
-    return rx.box(
-        header(active),
-        rx.box(
-            *children,
-            max_width=PAGE_WIDTH,
-            margin_x="auto",
-            padding_x=["1.25rem", "1.25rem", "2rem"],
-            width="100%",
+def page(active: str, band: rx.Component, *body: rx.Component) -> rx.Component:
+    """A page: top bar and its opening block, then the body, then the footer."""
+    return rx.el.div(
+        rx.el.header(
+            rx.el.div(topbar(active), class_name="wrap"),
+            class_name="top",
         ),
+        rx.el.main(rx.el.div(band, class_name="wrap"), *body),
         footer(),
-        background=PAPER,
-        min_height="100vh",
-        width="100%",
+        class_name="shell",
     )
 
 
-def section_heading(title: str, lede: str = "") -> rx.Component:
-    return rx.vstack(
-        rx.heading(title, size="6", weight="medium", color=INK, line_height="1.2"),
-        rx.text(lede, size="3", color=MUTED, max_width=READ_WIDTH) if lede else rx.fragment(),
-        spacing="2",
-        align="start",
-        width="100%",
+def seal(number, small: bool = False) -> rx.Component:
+    """The section number as a bilingual seal: धारा over the number."""
+    return rx.el.div(
+        rx.el.span("धारा", class_name="seal-hi", lang="hi"),
+        rx.el.span(number, class_name="seal-num"),
+        class_name="seal sm" if small else "seal",
+        custom_attrs={"aria-hidden": "true"},
     )
-
-
-def panel(*children, **props) -> rx.Component:
-    style = dict(
-        background=SURFACE,
-        border=f"1px solid {RULE}",
-        border_radius="10px",
-        padding=["1rem", "1.25rem", "1.5rem"],
-        width="100%",
-    )
-    style.update(props)
-    return rx.box(*children, **style)

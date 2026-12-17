@@ -15,8 +15,7 @@ from collections import OrderedDict
 
 import reflex as rx
 
-from nyaya.ui import (ACCENT, BASELINE, INK, MUTED, READ_WIDTH, RULE, SURFACE,
-                      panel, section_heading, shell)
+from nyaya.ui import SERIES_KW, SERIES_P2, page
 
 LANG_NAMES = {
     "en": "English", "hi": "Hindi", "mr": "Marathi", "ta": "Tamil", "te": "Telugu",
@@ -158,309 +157,217 @@ N_WITH_PUNISHMENT = sum(1 for d in CORPUS if d.get("punishment"))
 
 # --- pieces ---------------------------------------------------------------
 
-def stat(value: str, label: str, note: str) -> rx.Component:
-    return panel(
-        rx.vstack(
-            rx.text(value, size="8", weight="medium", color=INK, line_height="1.1"),
-            rx.text(label, size="2", weight="medium", color=INK),
-            rx.text(note, size="2", color=MUTED),
-            spacing="1",
-            align="start",
-        ),
-    )
-
-
 def bar(value: float, color: str, who: str, what: str) -> rx.Component:
     pct = max(0.0, min(1.0, float(value)))
-    return rx.hstack(
-        rx.box(
-            rx.box(
-                width="%.1f%%" % (pct * 100),
-                min_width="2px",
-                height="12px",
-                background=color,
-                border_radius="0 4px 4px 0",
-            ),
-            flex="1",
-            background="#F0F2F4",
-            border_radius="0 4px 4px 0",
-            title="%s — %s: %s" % (who, what, _pct(pct)),
+    return rx.el.div(
+        rx.el.div(
+            rx.el.div(class_name="fill", width="%.1f%%" % (pct * 100), background=color),
+            class_name="track",
+            title="%s, %s: %s" % (who, what.lower(), _pct(pct)),
         ),
-        rx.text(_pct(pct), size="2", weight="medium", color=INK, width="3rem",
-                text_align="right"),
-        align="center",
-        spacing="3",
-        width="100%",
+        rx.el.b(_pct(pct)),
+        class_name="barrow",
     )
 
 
-def bar_pair(label: str, p2: float, kw: float, note: str = "") -> rx.Component:
-    return rx.vstack(
-        rx.hstack(
-            rx.text(label, size="2", weight="medium", color=INK),
-            rx.text(note, size="1", color=MUTED) if note else rx.fragment(),
-            spacing="2",
-            align="baseline",
-        ),
-        bar(p2, ACCENT, "Param 2 Embedding", label),
-        bar(kw, BASELINE, "Keyword search (BM25)", label),
-        spacing="1",
-        width="100%",
+def metric(label: str, p2: float, kw: float, note: str = "") -> rx.Component:
+    return rx.el.div(
+        rx.el.p(label, rx.el.small(note) if note else rx.fragment(), class_name="metric-l"),
+        bar(p2, SERIES_P2, "Param 2 Embedding", label),
+        bar(kw, SERIES_KW, "Keyword search", label),
+        class_name="metric",
     )
 
 
 def legend() -> rx.Component:
-    def key(color, text):
-        return rx.hstack(
-            rx.box(width="12px", height="12px", background=color, border_radius="3px"),
-            rx.text(text, size="2", color=MUTED),
-            spacing="2",
-            align="center",
-        )
-
-    return rx.hstack(
-        key(ACCENT, "Param 2 Embedding (this tool)"),
-        key(BASELINE, "Keyword search (BM25), for comparison"),
-        spacing="5",
-        wrap="wrap",
+    return rx.el.div(
+        rx.el.span(rx.el.i(class_name="sw", background=SERIES_P2), "Param 2 Embedding"),
+        rx.el.span(rx.el.i(class_name="sw", background=SERIES_KW),
+                   "Keyword search (BM25), for comparison"),
+        class_name="legend",
     )
 
 
-TONES = {
-    "good": ("#1E6B47", "#E8F3EC"),
-    "ok": ("#1E6B47", "#F1F7F3"),
-    "weak": ("#7A4A00", "#FCF3E1"),
-    "miss": ("#8A2C2C", "#F8ECEC"),
-    "scope": ("#3D3A6B", "#EFEEF7"),
-}
-
-
-def outcome_pill(label: str, tone: str) -> rx.Component:
-    fg, bg = TONES[tone]
-    return rx.text(label, size="1", weight="medium", color=fg, background=bg,
-                   padding_x="0.5rem", padding_y="0.1rem", border_radius="999px",
-                   white_space="nowrap", as_="span")
+def kpi(value: str, vs: str, label: str, note: str) -> rx.Component:
+    return rx.el.div(
+        rx.el.div(value, rx.el.span(vs, class_name="kpi-vs") if vs else rx.fragment(),
+                  class_name="kpi-n"),
+        rx.el.p(label, class_name="kpi-l"),
+        rx.el.p(note, class_name="kpi-c"),
+        class_name="kpi",
+    )
 
 
 def query_row(row: dict) -> rx.Component:
-    return rx.table.row(
-        rx.table.cell(
-            rx.vstack(
-                rx.text(row["query"], size="2", color=INK, line_height="1.6"),
-                rx.text(row["lang"], size="1", color=MUTED),
-                spacing="1",
-                align="start",
-            ),
-            min_width="16rem",
-        ),
-        rx.table.cell(rx.text(row["expected"], size="2", color=MUTED), min_width="12rem"),
-        rx.table.cell(rx.text(row["top"], size="2", color=MUTED), min_width="10rem"),
-        rx.table.cell(outcome_pill(*row["p2"])),
-        rx.table.cell(outcome_pill(*row["kw"])),
-        vertical_align="top",
+    return rx.el.tr(
+        rx.el.td(row["query"], rx.el.span(row["lang"], class_name="lang")),
+        rx.el.td(row["expected"], class_name="muted"),
+        rx.el.td(row["top"], class_name="muted"),
+        rx.el.td(rx.el.span(row["p2"][0], class_name="res " + row["p2"][1])),
+        rx.el.td(rx.el.span(row["kw"][0], class_name="res " + row["kw"][1])),
     )
 
 
 def chapter_row(num: str, title: str, n: int, most: int) -> rx.Component:
-    return rx.hstack(
-        rx.text(num, size="2", color=MUTED, width="2.5rem", flex_shrink="0"),
-        rx.vstack(
-            rx.text(title, size="2", color=INK, line_height="1.4"),
-            rx.box(
-                width="%.1f%%" % (100.0 * n / most),
-                height="6px",
-                background=ACCENT,
-                opacity="0.55",
-                border_radius="0 3px 3px 0",
-                title="Chapter %s: %d sections" % (num, n),
-            ),
-            spacing="1",
-            flex="1",
-            align="start",
+    return rx.el.div(
+        rx.el.span(num, class_name="ch-num"),
+        rx.el.div(
+            rx.el.div(title, class_name="ch-t"),
+            rx.el.div(class_name="ch-bar", width="%.1f%%" % (100.0 * n / most),
+                      title="Chapter %s: %d sections" % (num, n)),
         ),
-        rx.text(str(n), size="2", weight="medium", color=INK, width="2rem",
-                text_align="right", flex_shrink="0"),
-        width="100%",
-        align="start",
-        spacing="3",
-        padding_y="0.4rem",
-        border_bottom=f"1px solid {RULE}",
+        rx.el.span(str(n), class_name="ch-n"),
+        class_name="ch",
+    )
+
+
+def heading(title: str, sub: str = "") -> rx.Component:
+    return rx.el.div(
+        rx.el.h2(title, class_name="h2"),
+        rx.el.p(sub, class_name="sub") if sub else rx.fragment(),
     )
 
 
 # --- page -----------------------------------------------------------------
 
-def _results_body() -> rx.Component:
+def _body() -> rx.Component:
     e = EVAL
     r5 = next((m for m in e["metrics"] if "top 5" in m[0]), None)
-    tiles = []
-    if r5:
-        tiles.append(stat(_pct(r5[1]), "Right section in the top five",
-                          "Keyword search on the same questions: %s." % _pct(r5[2])))
     hindi = next((l for l in e["langs"] if l[0] == "Hindi"), None)
+    kpis = []
+    if r5:
+        kpis.append(kpi(_pct(r5[1]), "vs " + _pct(r5[2]), "Right section in the top five",
+                        "Across %d questions with a known answer. The second figure is "
+                        "keyword search." % e["n_answerable"]))
     if hindi:
-        tiles.append(stat(_pct(hindi[2]), "Hindi questions answered in the top five",
-                          "Keyword search: %s. It cannot match Hindi words to "
-                          "English statute text." % _pct(hindi[3])))
+        kpis.append(kpi(_pct(hindi[2]), "vs " + _pct(hindi[3]),
+                        "Questions asked in Hindi",
+                        "Keyword search cannot match Hindi words to the English text of "
+                        "the Act."))
     if e["cross"] and "same_top1" in e["cross"]:
-        tiles.append(stat(_pct(e["cross"]["same_top1"]),
-                          "Same first result across languages",
-                          "The same situation asked in English and in Hindi, "
-                          "%d pairs compared." % e["cross"].get("pairs_compared", 0)))
+        kpis.append(kpi(_pct(e["cross"]["same_top1"]), "",
+                        "Same first result in either language",
+                        "The same situation asked in English and in Hindi, %d pairs."
+                        % e["cross"].get("pairs_compared", 0)))
 
     oos = e["oos"] or {}
     limit = rx.fragment()
     if oos:
-        limit = panel(
-            rx.vstack(
-                rx.heading("A known limit", size="4", weight="medium", color=INK),
-                rx.text(
-                    "For civil matters with no answer in the BNS, the best match scored "
-                    "%.3f on average. For questions that do have an answer, it scored "
-                    "%.3f. %s So the verdict banner is a guide, not a guarantee: always "
-                    "read the section text and check the facts fit."
-                    % (oos.get("mean_top_out_of_scope", 0), oos.get("mean_top_in_scope", 0),
-                       "The two ranges overlap, so a score alone cannot always tell "
-                       "them apart." if oos.get("ranges_overlap") else
-                       "The two ranges do not overlap in this test set."),
-                    size="3", color=MUTED, max_width=READ_WIDTH,
-                ),
-                spacing="2",
-                align="start",
+        limit = rx.el.div(
+            rx.el.h3("A known limit"),
+            rx.el.p(
+                "For civil matters with no answer in the BNS, the best match scored "
+                "%.3f on average. For questions that do have an answer it scored %.3f. "
+                "%s So the verdict banner is a guide, not a guarantee. Always read the "
+                "section text and check that the facts fit."
+                % (oos.get("mean_top_out_of_scope", 0), oos.get("mean_top_in_scope", 0),
+                   "The two ranges overlap, so a score alone cannot always tell them "
+                   "apart." if oos.get("ranges_overlap") else
+                   "The two ranges do not overlap in this test set."),
+                class_name="cap", line_height="1.65", max_width="46rem",
             ),
-            border_left="4px solid #C3C0E0",
+            class_name="panel limit",
         )
 
-    return rx.vstack(
-        rx.grid(*tiles, columns=rx.breakpoints(initial="1", sm="3"), spacing="4",
-                width="100%"),
-        panel(
-            rx.vstack(
-                rx.heading("Param 2 against keyword search", size="4",
-                           weight="medium", color=INK),
-                rx.text("%d questions with a known correct section." % e["n_answerable"],
-                        size="2", color=MUTED),
+    small_n = any(n <= 2 for _, n, _, _ in e["langs"])
+    return rx.el.div(
+        rx.el.div(*kpis, class_name="kpis"),
+        rx.el.div(
+            rx.el.div(
+                rx.el.h3("Param 2 finds the right section three times as often"
+                         if r5 and r5[2] and r5[1] / r5[2] >= 2.5 else
+                         "Param 2 against keyword search"),
+                rx.el.p("Share of %d questions where the correct section appears."
+                        % e["n_answerable"], class_name="cap"),
                 legend(),
-                *[bar_pair(label, p2, kw) for label, p2, kw in e["metrics"]],
-                spacing="4",
-                align="start",
-                width="100%",
+                *[metric(label, p2, kw) for label, p2, kw in e["metrics"]],
+                class_name="panel",
             ),
-        ),
-        panel(
-            rx.vstack(
-                rx.heading("By the language of the question", size="4",
-                           weight="medium", color=INK),
-                rx.text("Share of questions with the right section in the top five.",
-                        size="2", color=MUTED),
+            rx.el.div(
+                rx.el.h3("It works across languages; keyword search does not"),
+                rx.el.p("Right section in the top five, by the language of the question.",
+                        class_name="cap"),
                 legend(),
-                *[bar_pair(name, p2, kw, "%d question%s" % (n, "" if n == 1 else "s"))
+                *[metric(name, p2, kw, "%d question%s" % (n, "" if n == 1 else "s"))
                   for name, n, p2, kw in e["langs"]],
-                rx.text("Languages with one or two questions are too few to judge.",
-                        size="1", color=MUTED)
-                if any(n <= 2 for _, n, _, _ in e["langs"]) else rx.fragment(),
-                spacing="4",
-                align="start",
-                width="100%",
+                rx.el.p("Languages with one or two questions are too few to judge.",
+                        class_name="cap", margin_top="16px") if small_n else rx.fragment(),
+                class_name="panel",
             ),
+            class_name="two",
         ),
         limit,
-        rx.vstack(
-            section_heading(
-                "Every test question",
-                "%d questions written as people describe problems, %d of them civil "
-                "matters that the BNS does not cover. Shown here exactly as tested."
-                % (e["n"], e["n_out"]),
-            ),
-            rx.box(
-                rx.table.root(
-                    rx.table.header(
-                        rx.table.row(
-                            rx.table.column_header_cell("Question"),
-                            rx.table.column_header_cell("Correct section"),
-                            rx.table.column_header_cell("Param 2 first result"),
-                            rx.table.column_header_cell("Param 2"),
-                            rx.table.column_header_cell("Keyword"),
-                        ),
-                    ),
-                    rx.table.body(*[query_row(r) for r in e["table"]]),
-                    variant="ghost",
-                    size="2",
-                    width="100%",
+        rx.el.div(
+            heading("Every test question",
+                    "%d questions written the way people describe problems, %d of them "
+                    "civil matters that the BNS does not cover. Shown exactly as tested."
+                    % (e["n"], e["n_out"])),
+            rx.el.div(
+                rx.el.table(
+                    rx.el.thead(rx.el.tr(
+                        rx.el.th("Question"), rx.el.th("Correct section"),
+                        rx.el.th("Param 2 first result"), rx.el.th("Param 2"),
+                        rx.el.th("Keyword"),
+                    )),
+                    rx.el.tbody(*[query_row(r) for r in e["table"]]),
+                    class_name="q",
                 ),
-                overflow_x="auto",
-                width="100%",
-                background=SURFACE,
-                border=f"1px solid {RULE}",
-                border_radius="10px",
-                padding="0.5rem",
+                class_name="table-wrap",
+                margin_top="24px",
             ),
-            spacing="4",
-            width="100%",
         ),
-        spacing="5",
-        width="100%",
+        class_name="stack",
+        gap="24px",
     )
 
 
 def _coverage() -> rx.Component:
     most = max((n for _, _, n in CHAPTERS), default=1)
-    half = (len(CHAPTERS) + 1) // 2
-    cols = [CHAPTERS[:half], CHAPTERS[half:]]
-    return rx.vstack(
-        section_heading(
-            "What it searches",
-            "All %d sections of the Bharatiya Nyaya Sanhita, 2023, across %d chapters. "
-            "%d sections carry their punishment and whether the offence is cognizable "
-            "and bailable. The BNS is criminal law only." % (N_SECTIONS, len(CHAPTERS),
-                                                           N_WITH_PUNISHMENT),
+    return rx.el.div(
+        heading("What it searches",
+                "All %d sections of the Bharatiya Nyaya Sanhita, 2023, in %d chapters. "
+                "%d sections carry their punishment and whether the offence allows "
+                "arrest without warrant and bail." % (N_SECTIONS, len(CHAPTERS),
+                                                     N_WITH_PUNISHMENT)),
+        rx.el.div(
+            rx.el.div(*[chapter_row(num, t, n, most) for num, t, n in CHAPTERS],
+                      class_name="chapters"),
+            class_name="panel",
+            margin_top="24px",
         ),
-        panel(
-            rx.grid(
-                *[rx.vstack(*[chapter_row(num, t, n, most) for num, t, n in col],
-                            spacing="0", width="100%") for col in cols],
-                columns=rx.breakpoints(initial="1", md="2"),
-                spacing="6",
-                width="100%",
-            ),
-        ),
-        spacing="4",
-        width="100%",
     )
 
 
 def evaluation_page() -> rx.Component:
     if EVAL:
-        meta = ("Retrieval uses %s-dimension vectors over %s passages from %s sections."
+        meta = ("%s-dimension vectors over %s passages from %s sections."
                 % (EVAL["dimensions"], EVAL["n_passages"], EVAL["n_docs"]))
-        body = _results_body()
+        body = _body()
     else:
         meta = ""
-        body = panel(rx.text(
-            "Evaluation results are not available yet. Run evaluate.py, then "
-            "restart the app to show them here.", size="3", color=MUTED))
+        body = rx.el.div(rx.el.p(
+            "Evaluation results are not available yet. Run evaluate.py, then restart "
+            "the app to show them here.", class_name="cap"), class_name="panel",
+            margin_top="32px")
 
-    return shell(
+    band = rx.el.div(
+        rx.el.h1("How well it works", class_name="h1"),
+        rx.el.p(
+            "We tested Nyaya Khoj on everyday descriptions of real problems in %s, and "
+            "compared it with ordinary keyword search over the same text. These are the "
+            "results as measured, including where it gets things wrong."
+            % _join(EVAL["all_langs"] if EVAL else ["English"]),
+            class_name="lede",
+        ),
+        rx.el.p(meta, class_name="meta") if meta else rx.fragment(),
+        class_name="page-hero",
+    )
+
+    return page(
         "evaluation",
-        rx.vstack(
-            rx.vstack(
-                rx.heading("How well it works", size="8", weight="medium", color=INK,
-                           line_height="1.15"),
-                rx.text(
-                    "We tested Nyaya Khoj on everyday descriptions of real problems, "
-                    "in %s, and compared it with ordinary keyword search over the "
-                    "same text. These are the results as measured, including where "
-                    "it gets things wrong." % _join(EVAL["all_langs"] if EVAL else ["English"]),
-                    size="4", color=MUTED, max_width=READ_WIDTH, line_height="1.55",
-                ),
-                rx.text(meta, size="2", color=MUTED) if meta else rx.fragment(),
-                spacing="3",
-                align="start",
-                padding_top="2.5rem",
-            ),
-            body,
-            _coverage(),
-            spacing="7",
-            width="100%",
+        band,
+        rx.el.div(
+            rx.el.div(body, _coverage(), class_name="gap-xl"),
+            class_name="wrap",
         ),
     )

@@ -155,6 +155,7 @@ punishment and cognizable/bailable status.
 
 ```bash
 pip install -r requirements.txt
+pip install reflex            # only for the Reflex front end
 cp .env.example .env          # add endpoint and key
 python build_corpus.py        # writes data/corpus.jsonl
 python check_api.py           # confirms the API and the model behave
@@ -167,7 +168,13 @@ reflex run                    # the app, at localhost:3000
 and no API access, for testing plumbing. Stub results are never reported as
 results; `index/vectors_meta.json` records which backend built an index.
 
-`app.py` is a minimal Streamlit version of the same search, kept as a fallback.
+`app.py` is a Streamlit version of the same search, used for the deployed
+demo. If the event API key has expired it serves results captured during the
+Embeddathon from `demo_cache.json`, labelled in the interface as cached rather
+than live. Cached results are real Param 2 output, recorded on 17 December.
+
+`requirements.txt` is deliberately minimal so the demo deploys cleanly; the
+Reflex front end needs `pip install reflex` as well.
 
 ## Files
 

@@ -3,20 +3,28 @@
 Reflex front end. All retrieval is Param 2 Embedding via param2.py; nothing
 here calls a model directly. Formatting happens server-side in the event
 handler so the render tree never applies Python control flow to a Var.
+Styling lives in assets/nyaya.css; components attach class names.
 
 Pages
-  /            the search, with a short hero above and how-it-works below
+  /            the search, with a compact hero and how-it-works below
   /evaluation  measured results and coverage (nyaya/evaluation.py)
 """
+
+import json
 
 import reflex as rx
 
 import param2
 from search import Index
 
-from nyaya.evaluation import CHAPTERS, EVAL, N_SECTIONS, evaluation_page
-from nyaya.ui import (ACCENT, ACCENT_SOFT, FONT_SHEET, INK, MUTED, READ_WIDTH,
-                      RULE, SERIF, SURFACE, VERDICT, panel, section_heading, shell)
+from nyaya.evaluation import CHAPTERS, CORPUS, EVAL, N_SECTIONS, evaluation_page
+from nyaya import usage
+from nyaya.pages import not_found_page, privacy_page, terms_page
+from nyaya.site import HEAD, OG_IMAGE, page_kwargs, write_static_files
+from nyaya.logo import mark
+from nyaya.ui import FONT_SHEET, page, seal
+
+write_static_files()
 
 _index = None
 _client = None
@@ -33,24 +41,47 @@ def _engine():
     return _index, _client
 
 
-EXAMPLES = [
-    ("Hindi", "रात में दुकान का ताला तोड़कर सामान चुरा लिया"),
-    ("Marathi", "एक माणूस रोज संध्याकाळी माझा पाठलाग करतो"),
-    ("English", "My uncle forged my father's signature to sell our land"),
+# Shown one at a time, typed into the empty search box (assets/nyaya.js).
+# Human-written static copy. Tab, or the button beside the box, uses one.
+SUGGESTIONS = [
+    {"lang": "hi", "name": "Hindi", "text": "रात में दुकान का ताला तोड़कर सामान चुरा लिया"},
+    {"lang": "en", "name": "English",
+     "text": "My uncle forged my father's signature to sell our land"},
+    {"lang": "mr", "name": "Marathi", "text": "एक माणूस रोज संध्याकाळी माझा पाठलाग करतो"},
+    {"lang": "ta", "name": "Tamil", "text": "என் கைப்பையை யாரோ பறித்துக்கொண்டு ஓடிவிட்டார்கள்"},
+    {"lang": "en", "name": "English",
+     "text": "Someone keeps sending me threatening messages at night"},
+    {"lang": "bn", "name": "Bengali", "text": "আমার প্রতিবেশী আমাকে মেরে ফেলার হুমকি দিয়েছে"},
+    {"lang": "hi", "name": "Hindi", "text": "दहेज के लिए ससुराल वाले मुझे रोज़ मारते हैं"},
+    {"lang": "gu", "name": "Gujarati", "text": "કોઈએ મારી બાઇક ચોરી લીધી"},
 ]
+SUGGESTIONS_JSON = json.dumps(SUGGESTIONS, ensure_ascii=False)
+
+LONG_TEXT = 360  # characters before the Act text is clamped
+
 
 def _arrest(value: str) -> str:
     v = value.strip().rstrip(".").lower()
     if not v:
         return ""
     if v.startswith("non"):
-        return "No, needs a warrant (non-cognizable)"
+        return "No, needs a warrant"
     if v.startswith("cognizable"):
-        return "Yes (cognizable)"
+        return "Yes"
     return value.strip().rstrip(".")
 
 
-LONG_TEXT = 420  # characters before the Act text is clamped
+def _chapter(doc: dict) -> str:
+    num = doc.get("chapter", "")
+    title = (doc.get("chapter_title") or "").strip().lower()
+    if not num:
+        return ""
+    return "Chapter %s, %s" % (num, title) if title else "Chapter %s" % num
+
+
+# The hero specimen quotes the Act's real text for section 303.
+_S303 = next((d for d in CORPUS if d.get("id") == "bns-303"), {})
+SPECIMEN_TEXT = " ".join((_S303.get("text") or "").split())[5:190].rstrip(",; ") + "…"
 
 
 class State(rx.State):
@@ -60,21 +91,40 @@ class State(rx.State):
     searched: bool = False
     verdict: str = ""          # "close" | "possible" | "none" | ""
     last_query: str = ""
-    error: str = ""
+    error: str = ""            # system failure, shown in the results area
+    input_error: str = ""      # validation, shown at the input
     calls: str = "0"
     open_ids: list[str] = []
 
     @rx.event
     def set_query(self, value: str):
         self.query = value
+        if value.strip():
+            self.input_error = ""
+
+    @rx.event
+    def view(self):
+        path = self.router.page.path or "/"
+        usage.page_view("/" if path in ("/index", "index") else path)
 
     @rx.event
     def submit(self, form_data: dict):
+        query = self.query.strip()
+        if not query:
+            self.input_error = ("Describe what happened first. A sentence or two is "
+                                "enough, in any language.")
+            return rx.set_focus("nk-query")
+        if len(query) < 8:
+            self.input_error = ("Add a little more detail, such as what was done and "
+                                "by whom, so the search has something to match.")
+            return rx.set_focus("nk-query")
+        self.input_error = ""
         return State.run_search
 
     @rx.event
     def use_example(self, text: str):
         self.query = text
+        self.input_error = ""
         return State.run_search
 
     @rx.event
@@ -91,16 +141,17 @@ class State(rx.State):
         self.searched = False
         self.verdict = ""
         self.error = ""
+        self.input_error = ""
         self.open_ids = []
+        return [rx.scroll_to("nk-query"), rx.set_focus("nk-query")]
 
     @rx.event(background=True)
     async def run_search(self):
         async with self:
             query = self.query.strip()
-            if not query:
-                self.error = ("Describe what happened first — a sentence or two, "
-                              "in any language.")
+            if not query:  # validated in submit(); guard only
                 return
+            self.input_error = ""
             self.searching = True
             self.error = ""
             self.results = []
@@ -119,6 +170,7 @@ class State(rx.State):
                 self.error = ("The search could not reach the Param 2 model, so no "
                               "sections were found. Check the connection and search "
                               "again. Details: " + str(exc)[:240])
+            usage.search("error", query)
             return
 
         rows = []
@@ -130,20 +182,17 @@ class State(rx.State):
             rows.append({
                 "id": doc.get("id", ""),
                 "section": doc.get("section", ""),
-                "title": title,
                 "name": name,
-                "chapter": ("Chapter %s · %s" % (doc.get("chapter", ""),
-                            (doc.get("chapter_title") or "").strip().capitalize())
-                            if doc.get("chapter") else ""),
+                "chapter": _chapter(doc),
                 "text": text,
                 "long": "1" if len(text) > LONG_TEXT else "",
                 "score": "%.3f" % score,
-                "cognizable": _arrest(doc.get("cognizable") or ""),
-                "bailable": (doc.get("bailable") or "").rstrip("."),
-                "ipc": ("Was IPC " + ", ".join(ipc[0].split())) if ipc else "",
+                "arrest": _arrest(doc.get("cognizable") or ""),
+                "bail": (doc.get("bailable") or "").rstrip("."),
+                "ipc": ("IPC " + ", ".join(ipc[0].split())) if ipc else "",
                 "punishment": doc.get("punishment", ""),
-                "matched": ("Matched the section heading" if kind == "heading"
-                            else "Matched the section text"),
+                "matched": ("Matched on the section heading" if kind == "heading"
+                            else "Matched on the section text"),
             })
 
         top = hits[0][0] if hits else 0.0
@@ -161,596 +210,503 @@ class State(rx.State):
             self.searching = False
             self.verdict = verdict
             self.calls = str(len(param2.call_log()))
+        usage.search(verdict, query)
+        yield rx.scroll_to("results")
 
 
-# --- search area ------------------------------------------------------------
+# --- hero -----------------------------------------------------------------------
 
-def example_chip(lang: str, text: str) -> rx.Component:
-    return rx.button(
-        rx.text(lang, size="1", color=MUTED, as_="span"),
-        rx.text(text, size="2", color=INK, as_="span", text_align="left"),
-        on_click=State.use_example(text),
-        variant="outline",
-        color_scheme="gray",
-        radius="large",
-        height="auto",
-        padding_y="0.45rem",
-        padding_x="0.75rem",
-        gap="0.5rem",
-        max_width="100%",
-        justify_content="flex-start",
-        style={"white_space": "normal", "text_align": "left"},
-        cursor="pointer",
-        disabled=State.searching,
-        background=SURFACE,
-    )
-
-
-def search_box() -> rx.Component:
-    return rx.form(
-        rx.vstack(
-            rx.text("What happened?", as_="label", html_for="nk-query", size="3",
-                    weight="medium", color=INK),
-            rx.text_area(
+def search_form() -> rx.Component:
+    return rx.el.form(
+        rx.el.label("Describe what happened", html_for="nk-query", class_name="sr-only"),
+        rx.el.div(
+            rx.el.textarea(
                 id="nk-query",
                 name="query",
-                placeholder="उदाहरण: मेरे पड़ोसी ने ताला तोड़कर सामान चुरा लिया",
+                max_length=1000,
+                custom_attrs={
+                    "aria-invalid": rx.cond(State.input_error != "", "true", "false"),
+                    "aria-describedby": "nk-query-hint nk-query-error",
+                    "data-examples": SUGGESTIONS_JSON,
+                },
+                placeholder=SUGGESTIONS[0]["text"],
                 value=State.query,
                 on_change=State.set_query,
                 enter_key_submit=True,
-                rows="3",
-                size="3",
-                width="100%",
-                resize="vertical",
-                background=SURFACE,
-                style={"font_size": "1.0625rem", "line_height": "1.7"},
+                rows=3,
+                auto_focus=True,
             ),
-            rx.flex(
-                rx.text("Any of 22 Indian languages or English. Press Enter to search.",
-                        size="2", color=MUTED),
-                rx.button(
-                    rx.icon("search", size=18),
-                    "Find sections",
-                    type="submit",
-                    loading=State.searching,
-                    size="3",
-                    color_scheme="indigo",
-                    width=["100%", "auto"],
+            rx.el.div(
+                rx.el.div(
+                    rx.el.button(
+                        rx.icon("corner_down_right", size=16),
+                        "Use this example",
+                        rx.el.span(SUGGESTIONS[0]["name"], id="nk-example-lang",
+                                   class_name="ex-lang"),
+                        type="button",
+                        class_name=rx.cond(State.query == "", "use-ex", "use-ex hidden"),
+                        custom_attrs={"data-use-example": "",
+                                      "aria-describedby": "nk-query-hint"},
+                    ),
+                    rx.el.span("Any Indian language. Tab takes the example.",
+                               id="nk-query-hint", class_name="ask-hint"),
+                    class_name="ask-start",
                 ),
-                justify="between",
-                align=rx.breakpoints(initial="stretch", sm="center"),
-                direction=rx.breakpoints(initial="column", sm="row"),
-                gap="0.75rem",
-                width="100%",
+                rx.el.button(
+                    rx.cond(State.searching,
+                            rx.icon("loader_circle", size=20, class_name="spin"),
+                            rx.icon("arrow_up", size=20)),
+                    rx.el.span(rx.cond(State.searching, "Searching", "Search")),
+                    type="submit",
+                    class_name="btn-primary send",
+                    disabled=State.searching,
+                ),
+                class_name="ask-row",
             ),
-            spacing="2",
-            width="100%",
+            class_name=rx.cond(State.input_error != "", "ask-box invalid", "ask-box"),
+        ),
+        rx.cond(
+            State.input_error != "",
+            rx.el.p(rx.icon("circle_alert", size=18, flex_shrink="0", margin_top="3px"),
+                    State.input_error, class_name="field-error", id="nk-query-error",
+                    role="alert"),
+            rx.el.span(id="nk-query-error"),
         ),
         on_submit=State.submit,
         reset_on_submit=False,
-        width="100%",
+        class_name="ask",
+    )
+
+
+def specimen() -> rx.Component:
+    return rx.el.aside(
+        rx.el.div(
+            rx.el.p("You write", class_name="spec-label"),
+            rx.el.p("“रात में दुकान का ताला तोड़कर सामान चुरा लिया”", class_name="spec-you",
+                    lang="hi"),
+            class_name="spec-side",
+        ),
+        rx.el.div(rx.icon("arrow_right", size=22), class_name="spec-arrow",
+                  custom_attrs={"aria-hidden": "true"}),
+        rx.el.div(
+            rx.el.p("It finds", class_name="spec-label"),
+            rx.el.div(
+                rx.el.div(
+                    seal("303", small=True),
+                    rx.el.div(
+                        rx.el.p("Section 303, Theft", class_name="card-title"),
+                        rx.el.p("Chapter XVII, of offences against property",
+                                class_name="card-chapter"),
+                    ),
+                    class_name="spec-law-head",
+                ),
+                rx.el.p(SPECIMEN_TEXT),
+                class_name="spec-law",
+            ),
+            class_name="spec-side",
+        ),
+        class_name="specimen",
+        custom_attrs={"aria-label": "Example of a search"},
     )
 
 
 def hero() -> rx.Component:
-    return rx.vstack(
-        rx.heading(
-            "Describe what happened. See which sections of the law cover it.",
-            size=rx.breakpoints(initial="7", md="8"),
-            weight="medium",
-            color=INK,
-            line_height="1.15",
-            letter_spacing="-0.01em",
-            max_width="36rem",
+    return rx.el.div(
+        rx.el.div(
+            mark(56, "logo hero-logo"),
+            rx.el.h1("Find the law in your own words", class_name="h1"),
+            class_name="greet",
         ),
-        rx.text(
-            "Write it the way you would tell a friend, in Hindi, Marathi, Tamil or "
-            "any Indian language. Nyaya Khoj finds the matching sections of the "
-            "Bharatiya Nyaya Sanhita, 2023 — India's criminal code.",
-            size="4",
-            color=MUTED,
-            line_height="1.55",
-            max_width=READ_WIDTH,
+        rx.el.p("जो हुआ, अपने शब्दों में लिखिए। हम क़ानून की धारा दिखाएँगे।",
+                class_name="h1-hi", lang="hi"),
+        search_form(),
+        rx.el.p(
+            rx.icon("book_open", size=18, flex_shrink="0"),
+            rx.el.span(
+                "Shows the Bharatiya Nyaya Sanhita, 2023 in its own words. It does not "
+                "write, summarise or advise, and it is not legal advice."),
+            class_name="promise",
         ),
-        spacing="3",
-        align="start",
-        width="100%",
+        class_name=rx.cond(State.searched, "hero compact", "hero"),
     )
 
 
-def honesty_note() -> rx.Component:
-    return rx.hstack(
-        rx.icon("book_open", size=18, color=ACCENT, flex_shrink="0", margin_top="2px"),
-        rx.text(
-            "It shows the Act's own words and nothing else. It does not write, "
-            "summarise or advise. This is not legal advice.",
-            size="2",
-            color=INK,
-        ),
-        spacing="2",
-        align="start",
-        background=ACCENT_SOFT,
-        border_radius="8px",
-        padding_x="0.85rem",
-        padding_y="0.6rem",
-        width="100%",
-    )
+# --- verdicts ---------------------------------------------------------------------
 
-
-def examples() -> rx.Component:
-    return rx.vstack(
-        rx.text("Or try one of these", size="2", color=MUTED),
-        rx.flex(
-            *[example_chip(lang, text) for lang, text in EXAMPLES],
-            wrap="wrap",
-            gap="2",
-        ),
-        spacing="2",
-        align="start",
-        width="100%",
-    )
-
-
-# --- verdict banners ----------------------------------------------------------
-
-def verdict_banner(kind: str, title: str, body: rx.Component) -> rx.Component:
-    v = VERDICT[kind]
-    return rx.box(
-        rx.hstack(
-            rx.icon(v["icon"], size=26, color=v["fg"], flex_shrink="0"),
-            rx.vstack(
-                rx.heading(title, size="5", weight="medium", color=v["fg"],
-                           line_height="1.25"),
-                body,
-                spacing="2",
-                align="start",
-                width="100%",
-            ),
-            spacing="3",
-            align="start",
-        ),
-        background=v["bg"],
-        border=f"1px solid {v['line']}",
-        border_left=f"6px solid {v['fg']}",
-        border_radius="10px",
-        padding=["1rem", "1.25rem"],
-        width="100%",
+def verdict_box(cls: str, icon: str, title: str, *body: rx.Component) -> rx.Component:
+    return rx.el.section(
+        rx.el.div(rx.icon(icon, size=22), class_name="verdict-icon"),
+        rx.el.div(rx.el.h2(title), *body),
+        class_name="verdict " + cls,
         role="status",
     )
 
 
-def _p(text: str, color: str) -> rx.Component:
-    return rx.text(text, size="3", color=color, line_height="1.55")
-
-
-def _route(where: str, what: str) -> rx.Component:
-    return rx.box(
-        rx.text(where, size="2", weight="medium", color=VERDICT["none"]["fg"]),
-        rx.text(what, size="2", color=INK),
-        padding_y="0.5rem",
-        border_top=f"1px solid {VERDICT['none']['line']}",
-    )
-
-
-def verdict_close() -> rx.Component:
-    return verdict_banner(
-        "close", "Close match",
-        _p("The sections below cover this kind of situation. Read the first one "
-           "and check that the facts fit.", INK),
-    )
-
-
-def verdict_possible() -> rx.Component:
-    return verdict_banner(
-        "possible", "Possible match — read carefully",
-        _p("These sections are near what you described, but not a confident fit. "
-           "Read each one and check whether the facts really match before relying "
-           "on it.", INK),
-    )
-
-
-def verdict_none() -> rx.Component:
-    return verdict_banner(
-        "none", "No criminal provision matches",
-        rx.vstack(
-            _p("This looks like a civil, consumer or employment matter. The Bharatiya "
-               "Nyaya Sanhita is criminal law only, so it does not cover problems "
-               "like these. That does not mean you have no remedy.", INK),
-            rx.text("Matters like these usually go to:", size="2", weight="medium",
-                    color=INK, padding_top="0.25rem"),
-            rx.grid(
-                _route("Unpaid wages", "The Labour Commissioner's office in your district."),
-                _route("Faulty goods, refused refunds",
-                       "The Consumer Commission, or the National Consumer Helpline, 1915."),
-                _route("Unreturned loans or deposits, property",
-                       "A civil court. Free legal aid is available through NALSA, 15100."),
-                columns=rx.breakpoints(initial="1", md="3"),
-                gap="0.75rem",
-                width="100%",
-            ),
-            spacing="2",
-            align="start",
-            width="100%",
-        ),
-    )
+def route(k: str, v: str) -> rx.Component:
+    return rx.el.div(rx.el.p(k, class_name="route-k"), rx.el.p(v, class_name="route-v"),
+                     class_name="route")
 
 
 def verdict() -> rx.Component:
     return rx.match(
         State.verdict,
-        ("close", verdict_close()),
-        ("possible", verdict_possible()),
-        ("none", verdict_none()),
+        ("close", verdict_box(
+            "v-close", "check", "Close match",
+            rx.el.p("The sections below cover this kind of situation. Read the first "
+                    "one and check that the facts fit."))),
+        ("possible", verdict_box(
+            "v-maybe", "circle_help", "Possible match, read carefully",
+            rx.el.p("These sections are near what you described, but not a confident "
+                    "fit. Read each one and check whether the facts really match "
+                    "before relying on it."))),
+        ("none", verdict_box(
+            "v-none", "signpost", "No criminal provision matches",
+            rx.el.p("This looks like a civil, consumer or employment matter. The "
+                    "Bharatiya Nyaya Sanhita is criminal law only, so it does not cover "
+                    "problems like this. That does not mean you have no remedy. "
+                    "Matters like these usually go to:"),
+            rx.el.div(
+                route("Unpaid wages", "The Labour Commissioner's office in your district."),
+                route("Faulty goods, refused refunds",
+                      "The Consumer Commission, or the National Consumer Helpline on 1915."),
+                route("Loans, deposits, property",
+                      "A civil court. Free legal aid is available through NALSA on 15100."),
+                class_name="routes",
+            ))),
         rx.fragment(),
     )
 
 
-# --- result cards ---------------------------------------------------------------
+# --- result cards -------------------------------------------------------------------
 
-def fact(label: str, value: rx.Var) -> rx.Component:
-    return rx.cond(
-        value != "",
-        rx.box(
-            rx.text(label, size="1", color=MUTED),
-            rx.text(value, size="2", color=INK, weight="medium"),
-        ),
-        rx.fragment(),
+def fact(label: str, value: rx.Var, empty: str) -> rx.Component:
+    return rx.el.div(
+        rx.el.p(label, class_name="fact-k"),
+        rx.cond(value != "",
+                rx.el.p(value, class_name="fact-v"),
+                rx.el.p(empty, class_name="fact-v muted")),
+        class_name="fact",
     )
 
 
 def result_card(item: rx.Var) -> rx.Component:
     is_open = State.open_ids.contains(item["id"])
-    return rx.box(
-        rx.flex(
-            # Marginal note: the section number sits in the gutter, as in a
-            # printed Act.
-            rx.vstack(
-                rx.text("Section", size="1", color=MUTED),
-                rx.text(item["section"], class_name=SERIF, color=ACCENT,
-                        font_size=["1.75rem", "2.25rem"], line_height="1",
-                        font_weight="500"),
-                spacing="1",
-                align="start",
-                min_width=["auto", "5.5rem"],
-                flex_shrink="0",
+    return rx.el.article(
+        rx.el.div(
+            rx.el.div(
+                seal(item["section"]),
+                rx.el.div(
+                    rx.el.h3("Section " + item["section"] + ", " + item["name"],
+                             class_name="card-title"),
+                    rx.el.p(item["chapter"], class_name="card-chapter"),
+                ),
+                class_name="card-head",
             ),
-            rx.vstack(
-                rx.heading(item["name"], as_="h3", size="5", weight="medium",
-                           color=INK, line_height="1.25"),
-                rx.text(item["chapter"], size="1", color=MUTED),
-                rx.text(
-                    item["text"],
-                    class_name=rx.cond(is_open | (item["long"] == ""),
-                                       SERIF, SERIF + " clamp"),
-                    size="3",
-                    color=INK,
-                    line_height="1.75",
-                    max_width="40rem",
-                    padding_top="0.25rem",
-                ),
-                rx.cond(
-                    item["long"] != "",
-                    rx.button(
-                        rx.cond(is_open, "Show less", "Read the full section"),
-                        rx.cond(is_open, rx.icon("chevron_up", size=16),
-                                rx.icon("chevron_down", size=16)),
-                        on_click=State.toggle(item["id"]),
-                        variant="ghost",
-                        size="2",
-                        color_scheme="indigo",
-                        aria_expanded=rx.cond(is_open, "true", "false"),
-                        margin_left="0",
-                    ),
-                    rx.fragment(),
-                ),
-                rx.cond(
-                    item["punishment"] != "",
-                    rx.box(
-                        rx.text("Punishment", size="1", color=MUTED),
-                        rx.text(item["punishment"], size="2", color=INK,
-                                line_height="1.55"),
-                        border_left=f"3px solid {RULE}",
-                        padding_left="0.75rem",
-                        width="100%",
-                    ),
-                    rx.text("The Act lists no separate punishment for this section. "
-                            "It may define terms or apply to other sections.",
-                            size="2", color=MUTED),
-                ),
-                rx.flex(
-                    fact("Police can arrest without a warrant", item["cognizable"]),
-                    fact("Bail", item["bailable"]),
-                    fact("Earlier law", item["ipc"]),
-                    column_gap="2rem",
-                    row_gap="0.75rem",
-                    wrap="wrap",
-                ),
-                rx.hstack(
-                    rx.text(item["matched"], size="1", color=MUTED),
-                    rx.text("Similarity " + item["score"], size="1", color=MUTED),
-                    spacing="4",
-                    wrap="wrap",
-                    padding_top="0.25rem",
-                ),
-                spacing="2",
-                align="start",
-                width="100%",
-                min_width="0",
+            rx.el.p(
+                item["text"],
+                class_name=rx.cond(is_open | (item["long"] == ""), "act", "act clamp"),
+                id="act-" + item["id"],
             ),
-            direction=rx.breakpoints(initial="column", sm="row"),
-            gap=rx.breakpoints(initial="0.5rem", sm="1.25rem"),
+            rx.cond(
+                item["long"] != "",
+                rx.el.button(
+                    rx.cond(is_open, "Show less", "Read the full section"),
+                    rx.cond(is_open, rx.icon("chevron_up", size=16),
+                            rx.icon("chevron_down", size=16)),
+                    type="button",
+                    class_name="link-btn more",
+                    on_click=State.toggle(item["id"]),
+                    custom_attrs={"aria-expanded": rx.cond(is_open, "true", "false"),
+                                  "aria-controls": "act-" + item["id"]},
+                ),
+                rx.fragment(),
+            ),
+            rx.el.div(
+                rx.el.span(item["matched"]),
+                rx.el.span("Similarity " + item["score"]),
+                class_name="card-meta",
+            ),
+            class_name="card-main",
         ),
-        background=SURFACE,
-        border=f"1px solid {RULE}",
-        border_radius="10px",
-        padding=["1rem", "1.5rem"],
-        width="100%",
+        rx.el.div(
+            fact("Punishment", item["punishment"],
+                 "None listed. This section defines terms or applies to others."),
+            fact("Arrest without warrant", item["arrest"], "Not stated"),
+            fact("Bail", item["bail"], "Not stated"),
+            fact("Earlier law", item["ipc"], "No IPC equivalent"),
+            class_name="facts",
+        ),
+        class_name="card",
     )
 
 
-def skeleton_card() -> rx.Component:
-    return rx.box(
-        rx.vstack(
-            rx.skeleton(rx.box(height="1.5rem", width="40%")),
-            rx.skeleton(rx.box(height="0.9rem", width="100%")),
-            rx.skeleton(rx.box(height="0.9rem", width="92%")),
-            rx.skeleton(rx.box(height="0.9rem", width="70%")),
-            spacing="3",
-            width="100%",
+def skeleton() -> rx.Component:
+    return rx.el.div(
+        rx.el.div(
+            rx.el.div(
+                rx.el.div(class_name="skel", width="64px", height="64px"),
+                rx.el.div(
+                    rx.el.div(class_name="skel", width="220px", height="20px"),
+                    rx.el.div(class_name="skel", width="160px", height="14px",
+                              margin_top="8px"),
+                ),
+                class_name="card-head",
+            ),
+            rx.el.div(class_name="skel", width="100%", height="14px", margin_top="24px"),
+            rx.el.div(class_name="skel", width="94%", height="14px", margin_top="12px"),
+            rx.el.div(class_name="skel", width="70%", height="14px", margin_top="12px"),
+            class_name="card-main",
         ),
-        background=SURFACE,
-        border=f"1px solid {RULE}",
-        border_radius="10px",
-        padding="1.5rem",
-        width="100%",
+        class_name="card",
+        custom_attrs={"aria-hidden": "true"},
     )
 
 
-def results_area() -> rx.Component:
-    return rx.vstack(
+def results() -> rx.Component:
+    return rx.el.section(
         rx.cond(
             State.error != "",
-            rx.callout(State.error, icon="triangle_alert", color_scheme="red",
-                       width="100%", role="alert"),
+            rx.el.div(rx.icon("triangle_alert", size=18, flex_shrink="0",
+                              margin_top="2px"),
+                      rx.el.span(State.error), class_name="error", role="alert"),
             rx.fragment(),
         ),
         rx.cond(
             State.searching,
-            rx.vstack(
-                rx.text("Searching all " + str(N_SECTIONS) + " sections…",
-                        size="2", color=MUTED, role="status"),
-                skeleton_card(),
-                skeleton_card(),
-                spacing="3",
-                width="100%",
+            rx.fragment(
+                rx.el.p(rx.icon("loader_circle", size=16, class_name="spin"),
+                        "Searching all " + str(N_SECTIONS) + " sections of the Act",
+                        class_name="status", role="status"),
+                skeleton(),
+                skeleton(),
             ),
             rx.fragment(),
         ),
         rx.cond(
             State.searched & ~State.searching & (State.verdict != ""),
-            rx.vstack(
-                rx.hstack(
-                    rx.text("Results for", size="2", color=MUTED),
-                    rx.text("“" + State.last_query + "”", size="2", color=INK,
-                            weight="medium"),
-                    rx.spacer(),
-                    rx.button("New search", on_click=State.clear, variant="ghost",
-                              size="2", color_scheme="gray"),
-                    width="100%",
-                    align="baseline",
-                    wrap="wrap",
+            rx.fragment(
+                rx.el.div(
+                    rx.el.p("Results for ", rx.el.b("“" + State.last_query + "”"),
+                            class_name="results-q"),
+                    rx.el.button(rx.icon("rotate_ccw", size=16), "New search",
+                                 type="button", class_name="link-btn",
+                                 on_click=State.clear),
+                    class_name="results-head",
                 ),
                 verdict(),
-                rx.text(
+                rx.el.p(
                     rx.cond(
                         State.verdict == "none",
-                        "The nearest sections in the Act, shown for completeness. "
-                        "They probably do not fit what you described.",
-                        "Sections in order of how closely they match. "
-                        "The text is the Act's own wording.",
+                        "The nearest sections in the Act, shown for completeness. They "
+                        "probably do not fit what you described.",
+                        "Sections in order of how closely they match, in the Act's own "
+                        "wording.",
                     ),
-                    size="2",
-                    color=MUTED,
-                    padding_top="0.5rem",
+                    class_name="list-note",
                 ),
-                rx.box(
-                    rx.vstack(rx.foreach(State.results, result_card), spacing="3",
-                              width="100%"),
-                    opacity=rx.cond(State.verdict == "none", "0.8", "1"),
-                    width="100%",
+                rx.el.div(
+                    rx.foreach(State.results, result_card),
+                    class_name=rx.cond(State.verdict == "none", "stack dim", "stack"),
                 ),
-                rx.text("Param 2 Embedding calls this session: " + State.calls
-                        + ". No other model is used.", size="1", color=MUTED),
-                spacing="3",
-                width="100%",
+                rx.el.p("Param 2 Embedding calls this session: " + State.calls
+                        + ". No other model is used.", class_name="calls"),
             ),
             rx.fragment(),
         ),
-        spacing="4",
-        width="100%",
+        class_name="results",
         id="results",
     )
 
 
-# --- below the fold -----------------------------------------------------------------
-
-def step(n: str, title: str, body: str) -> rx.Component:
-    return rx.hstack(
-        rx.box(
-            rx.text(n, size="3", weight="medium", color=ACCENT),
-            width="2.25rem",
-            height="2.25rem",
-            border=f"1.5px solid {ACCENT}",
-            border_radius="999px",
-            display="flex",
-            align_items="center",
-            justify_content="center",
-            flex_shrink="0",
-        ),
-        rx.vstack(
-            rx.text(title, size="3", weight="medium", color=INK),
-            rx.text(body, size="3", color=MUTED, line_height="1.55"),
-            spacing="1",
-            align="start",
-        ),
-        spacing="3",
-        align="start",
-    )
-
+# --- below the fold ---------------------------------------------------------------
 
 def how_it_works() -> rx.Component:
-    return rx.vstack(
-        section_heading(
-            "How it works",
-            "One model, BharatGen's Param 2 Embedding, does all the work. It reads "
-            "text and places it in a space where things that mean the same are close "
-            "together — whatever the language.",
-        ),
-        rx.grid(
-            step("1", "The Act is read once",
-                 "Every section of the BNS is split into its heading and its body "
-                 "and turned into a list of numbers that captures its meaning."),
-            step("2", "Your words are read the same way",
-                 "Your description, in any language, becomes a list of numbers in "
-                 "the same space. “ताला तोड़कर चुरा लिया” lands near “theft”."),
-            step("3", "The nearest sections are shown",
-                 "The sections closest in meaning are listed with their own text. "
-                 "Nothing is written, summarised or translated."),
-            columns=rx.breakpoints(initial="1", md="3"),
-            gap="1.75rem",
-            width="100%",
-        ),
-        spacing="5",
-        width="100%",
-    )
-
-
-def coverage() -> rx.Component:
-    def item(icon: str, color: str, title: str, body: str) -> rx.Component:
-        return rx.hstack(
-            rx.icon(icon, size=20, color=color, flex_shrink="0", margin_top="2px"),
-            rx.vstack(
-                rx.text(title, size="3", weight="medium", color=INK),
-                rx.text(body, size="3", color=MUTED, line_height="1.55"),
-                spacing="1",
-                align="start",
-            ),
-            spacing="3",
-            align="start",
+    def step(n, title, body):
+        return rx.el.div(
+            rx.el.div(n, class_name="step-n"),
+            rx.el.h3(title),
+            rx.el.p(body),
+            class_name="step",
         )
 
-    return rx.vstack(
-        section_heading("What it can and cannot answer"),
-        rx.grid(
-            panel(item(
-                "check", VERDICT["close"]["fg"], "Covered",
-                "All %d sections of the Bharatiya Nyaya Sanhita, 2023, in %d "
-                "chapters: theft, assault, stalking, cheating, forgery, threats, "
-                "offences against women and children, and more." % (N_SECTIONS,
-                                                                    len(CHAPTERS)))),
-            panel(item(
-                "minus", VERDICT["none"]["fg"], "Not covered",
-                "Civil, consumer and employment matters — unpaid wages, deposits not "
-                "returned, refused refunds, loans not repaid. The BNS does not deal "
-                "with these, and Nyaya Khoj will say so rather than guess.")),
-            columns=rx.breakpoints(initial="1", md="2"),
-            gap="1rem",
-            width="100%",
+    return rx.el.section(
+        rx.el.div(
+            rx.el.h2("How it works", class_name="h2"),
+            rx.el.p("One model, BharatGen's Param 2 Embedding, does all the work. It "
+                    "turns text into numbers that capture meaning, so a sentence in "
+                    "Marathi and a section in English can land side by side.",
+                    class_name="sub"),
+            rx.el.div(
+                step("1", "The Act is read once",
+                     "Every section of the BNS is split into its heading and its body, "
+                     "and each part is turned into a list of numbers."),
+                step("2", "Your words are read the same way",
+                     "Your description, in any language, becomes a list of numbers in "
+                     "the same space as the Act."),
+                step("3", "The nearest sections are shown",
+                     "Sections closest in meaning are listed with their own text. "
+                     "Nothing is written, summarised or translated."),
+                class_name="steps",
+            ),
+            specimen(),
+            rx.el.p("Hindi words, English statute. No word in common, the same meaning.",
+                    class_name="specimen-foot"),
+            class_name="wrap",
         ),
-        spacing="5",
-        width="100%",
+        class_name="section white",
     )
 
 
-def measured() -> rx.Component:
+def scope() -> rx.Component:
+    def row(what, where):
+        return rx.el.li(rx.el.span(what), rx.el.span(where))
+
+    return rx.el.section(
+        rx.el.div(
+            rx.el.h2("What it can and cannot answer", class_name="h2"),
+            rx.el.p("The BNS is India's criminal code. Many everyday problems are civil "
+                    "matters, and for those Nyaya Khoj says so instead of guessing.",
+                    class_name="sub"),
+            rx.el.div(
+                rx.el.div(
+                    rx.el.h3(rx.icon("check", size=20), "Covered"),
+                    rx.el.p("All %d sections in %d chapters, for example:"
+                            % (N_SECTIONS, len(CHAPTERS))),
+                    rx.el.ul(
+                        row("Theft, snatching, robbery", "Sections 303 to 310"),
+                        row("Stalking, harassment of women", "Sections 74 to 79"),
+                        row("Cheating and forgery", "Sections 318, 335 to 340"),
+                        row("Criminal intimidation", "Section 351"),
+                    ),
+                    class_name="scope-col yes",
+                ),
+                rx.el.div(
+                    rx.el.h3(rx.icon("minus", size=20), "Not covered"),
+                    rx.el.p("Civil, consumer and employment matters, such as:"),
+                    rx.el.ul(
+                        row("Unpaid wages", "Labour office"),
+                        row("Deposit not returned", "Civil court"),
+                        row("Faulty product, refund refused", "Consumer Commission"),
+                        row("Loan not repaid", "Civil court"),
+                    ),
+                    class_name="scope-col no",
+                ),
+                class_name="scope",
+            ),
+            class_name="wrap",
+        ),
+        class_name="section",
+    )
+
+
+def proof() -> rx.Component:
+    figures = []
     if EVAL:
         r5 = next((m for m in EVAL["metrics"] if "top 5" in m[0]), None)
-        line = ("On %d test questions, the right section was in the top five %d%% "
-                "of the time, against %d%% for keyword search."
-                % (EVAL["n_answerable"], round(100 * r5[1]), round(100 * r5[2]))
-                if r5 else "Measured results are on the evaluation page.")
-    else:
-        line = "Evaluation results will appear here once the test run is complete."
-    return panel(
-        rx.flex(
-            rx.vstack(
-                rx.heading("Measured, not claimed", size="5", weight="medium",
-                           color=INK),
-                rx.text(line, size="3", color=MUTED, max_width=READ_WIDTH),
-                spacing="2",
-                align="start",
+        hi = next((l for l in EVAL["langs"] if l[0] == "Hindi"), None)
+        if r5:
+            figures.append(rx.el.div(
+                rx.el.div("%d%%" % round(100 * r5[1]), class_name="figure-n"),
+                rx.el.p("Right section in the top five", class_name="figure-l"),
+                rx.el.p("Keyword search on the same %d questions: %d%%"
+                        % (EVAL["n_answerable"], round(100 * r5[2])),
+                        class_name="figure-c"),
+            ))
+        if hi:
+            figures.append(rx.el.div(
+                rx.el.div("%d%%" % round(100 * hi[2]), class_name="figure-n"),
+                rx.el.p("For questions asked in Hindi", class_name="figure-l"),
+                rx.el.p("Keyword search: %d%%. It cannot match Hindi words to English "
+                        "text." % round(100 * hi[3]), class_name="figure-c"),
+            ))
+    if not figures:
+        figures.append(rx.el.p("Evaluation results will appear here once the test run "
+                               "is complete.", class_name="figure-c"))
+
+    return rx.el.section(
+        rx.el.div(
+            rx.el.h2("Measured, not claimed", class_name="h2"),
+            rx.el.p("Tested on everyday descriptions of real problems, including the "
+                    "ones it gets wrong.", class_name="sub"),
+            rx.el.div(
+                *figures,
+                rx.el.a("See every test question", rx.icon("arrow_right", size=16),
+                        href="/evaluation", class_name="btn-ghost"),
+                class_name="proof",
             ),
-            rx.link(
-                rx.button("See how well it works", variant="soft",
-                          color_scheme="indigo", size="3"),
-                href="/evaluation",
-                flex_shrink="0",
-            ),
-            direction=rx.breakpoints(initial="column", md="row"),
-            justify="between",
-            align=rx.breakpoints(initial="start", md="center"),
-            gap="1rem",
+            class_name="wrap",
         ),
+        class_name="section white",
     )
 
 
-def credits() -> rx.Component:
-    return rx.vstack(
-        section_heading("Sources"),
-        rx.vstack(
-            rx.text(
-                "Text of the Bharatiya Nyaya Sanhita, 2023, as published in the Gazette "
-                "of India, taken from a public dataset. Punishment, cognizable and "
-                "bailable status and IPC correspondence come from the same official "
-                "classification.",
-                size="3", color=MUTED,
+def sources() -> rx.Component:
+    return rx.el.section(
+        rx.el.div(
+            rx.el.h2("Sources", class_name="h2"),
+            rx.el.div(
+                rx.el.p(rx.el.b("The law"),
+                        "Text of the Bharatiya Nyaya Sanhita, 2023, as published in the "
+                        "Gazette of India, from a public dataset. Punishment, arrest and "
+                        "bail status and IPC correspondence come from the same official "
+                        "classification."),
+                rx.el.p(rx.el.b("The search"),
+                        "Param 2 Embedding from BharatGen. It is the only model used "
+                        "anywhere in this tool, and it never generates text."),
+                class_name="sources",
             ),
-            rx.text(
-                "Search by Param 2 Embedding from BharatGen. It is the only model "
-                "used anywhere in this tool.",
-                size="3", color=MUTED,
-            ),
-            spacing="2",
-            max_width=READ_WIDTH,
-            align="start",
+            class_name="wrap",
         ),
-        spacing="4",
-        width="100%",
+        class_name="section",
+    )
+
+
+def mobile_cta() -> rx.Component:
+    """Sticks to the bottom of small screens while the reader is below the hero,
+    and takes them back to the search box. Hidden on wider screens (CSS)."""
+    return rx.el.div(
+        rx.el.button(
+            rx.icon("search", size=18),
+            "Describe what happened",
+            type="button",
+            class_name="btn-primary",
+            on_click=[rx.scroll_to("nk-query"), rx.set_focus("nk-query")],
+        ),
+        class_name="mobile-cta",
     )
 
 
 def index_page() -> rx.Component:
-    return shell(
+    return page(
         "search",
-        rx.vstack(
-            rx.vstack(
-                hero(),
-                honesty_note(),
-                search_box(),
-                examples(),
-                results_area(),
-                spacing="5",
-                width="100%",
-                max_width=READ_WIDTH,
-                padding_top=["2rem", "3rem"],
-            ),
-            rx.box(height="1px", background=RULE, width="100%", margin_y="1.5rem"),
+        hero(),
+        rx.el.div(results(), class_name="wrap"),
+        rx.el.div(
             how_it_works(),
-            coverage(),
-            measured(),
-            credits(),
-            spacing="8",
-            width="100%",
+            scope(),
+            proof(),
+            sources(),
+            mobile_cta(),
         ),
     )
 
 
 app = rx.App(
-    theme=rx.theme(appearance="light", accent_color="indigo", gray_color="slate",
-                   radius="medium", scaling="100%"),
+    theme=rx.theme(appearance="inherit", accent_color="orange", gray_color="sand",
+                   radius="large"),
     stylesheets=[FONT_SHEET, "/nyaya.css"],
+    head_components=HEAD,
+    html_lang="en-IN",
 )
-app.add_page(index_page, route="/",
-             title="Nyaya Khoj — find the law in your own words")
-app.add_page(evaluation_page, route="/evaluation",
-             title="How well it works — Nyaya Khoj")
+app.add_page(index_page, on_load=State.view, **page_kwargs("/"))
+app.add_page(evaluation_page, on_load=State.view, **page_kwargs("/evaluation"))
+app.add_page(privacy_page, on_load=State.view, **page_kwargs("/privacy"))
+app.add_page(terms_page, on_load=State.view, **page_kwargs("/terms"))
+app.add_page(
+    not_found_page,
+    route="404",
+    title="Page not found — Nyaya Khoj",
+    description="This page does not exist. Search the Bharatiya Nyaya Sanhita, 2023 "
+                "in your own words on the home page.",
+    image=OG_IMAGE,
+)

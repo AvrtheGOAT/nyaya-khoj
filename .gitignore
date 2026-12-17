@@ -19,3 +19,5 @@ data/raw/
 
 # NOTE: index/ IS committed on purpose. 5 MB of vectors makes the repo
 # self-contained: search and evaluation reproduce without an API key.
+usage.json
+usage.json.tmp
